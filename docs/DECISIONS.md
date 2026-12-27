@@ -255,6 +255,24 @@ pago al recibir, un pedido así manda un cadete a la casa de alguien que no pidi
 - Un email verificado prueba una casilla, no una persona: lo que protege al comercio
   son sus topes y mirar las cuentas nuevas. La pantalla no dice «por tu seguridad».
 
+## DEC-017 — La sesión va firmada, y la cuenta de un pedido sale de la sesión
+
+**Fecha** 2026-12-27 · **Estado** vigente · **Decidió** Germán
+
+**Decisión.** La cookie de la libreta lleva firma, comercio y vencimiento. Ninguna
+Server Action acepta del navegador de quién es la cuenta: la lee de la sesión.
+
+**Motivo.** Una cookie `httpOnly` no la lee un script, pero la escribe quien quiera; y
+una Server Action es un endpoint abierto. Lo que llega del navegador es un dato, no una
+prueba. La prueba la emite ClubPay y, desde el canje, la sostiene nuestra firma.
+
+**Consecuencias.** La firma se deriva de `NEXOPOS_KEY_CUENTAS`: no hay variable nueva, y
+rotar esa clave cierra las sesiones. Las abiertas antes de este cambio dejan de valer: la
+persona ve «Tu libreta se cerró acá» y vuelve a entrar desde ClubPay. La API de la app
+(CR-0004) sigue la misma regla.
+
+**Afecta** NexoTienda.
+
 ---
 
 ## Abiertas

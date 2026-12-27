@@ -92,6 +92,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ sub: st
     sessionCookieName(sub),
     sessionCookieValue({
       accountId: sesion.accountId,
+      storeId: sesion.storeId,
       displayName: sesion.displayName,
       // Se guarda para poder detectar después que el vínculo cambió.
       linkedAt: sesion.linkedAt,

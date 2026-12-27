@@ -248,20 +248,13 @@ export function Checkout({
     }
     setConfirmando(false);
     start(async () => {
-      const res = await placeOrderAction({
+      const res = await placeOrderAction(store.slug, {
         storeId: store.id,
         lines: cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
         slotId,
         address: slot?.kind === 'reparto' ? address.trim() : undefined,
         paymentMethod: payment,
-        /*
-          Quién compra, con cualquier forma de pago: NexoPOS lo necesita para saber
-          el nivel cuando el comercio pide identificarse. No depende de
-          `orderRules.enabled`, que solo dice "este comercio pide identificarse" y
-          ellos lo prenden y apagan sin pensar en el resto. El nivel no se manda:
-          lo averigua NexoPOS.
-        */
-        accountId: account?.accountId,
+        // Quién compra no se manda: lo pone el servidor, de la sesión.
         contact: vaALaLibreta
           ? undefined
           : { name: name.trim(), phone: phone.trim(), email: correo || undefined },

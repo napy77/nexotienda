@@ -107,6 +107,9 @@ otra pantalla", y aceptar vinculación por QR en el mostrador.
 
 ## Cambios recientes
 
+- **Sesión de la libreta firmada** (27/12, DEC-017), y la cuenta del pedido sale de la
+  sesión. **Sin desplegar.** Al desplegar, quien tenga la libreta abierta entra de nuevo
+  una vez desde ClubPay.
 - **Teléfono y correo precargados con sesión; correo opcional en el carrito** (23/11).
   Salen de la ficha del cliente en NexoPOS, editables. El correo va en
   `contact.email`, para que NexoPOS pueda mandar el ticket y los avisos más adelante

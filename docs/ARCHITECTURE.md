@@ -88,7 +88,7 @@ son dinámicas. Al navegador solo baja **el pedazo que se está mirando** — nu
 catálogo entero (Delfín tiene ~7.000 productos).
 
 **Escritura.** Server Actions en `src/app/actions.ts`:
-`placeOrderAction`, `orderPulseAction`, `productsByIdAction`, `searchTownAction`,
+`placeOrderAction`, `reintentarPagoAction`, `orderPulseAction`, `productsByIdAction`, `searchTownAction`,
 `abrirEmparejamientoAction`, `consultarEmparejamientoAction`.
 
 **Tiempo real.** No hay websockets. La pantalla del pedido sondea con `orderPulseAction`
@@ -104,7 +104,10 @@ que existan los webhooks de NexoPOS.
 - La libreta se abre con un **token de un solo uso de dos minutos** que emite ClubPay
   y se canja del lado del servidor. Ver `INTEGRATIONS.md`.
 - La sesión es una cookie **`httpOnly`, por comercio**: `nt_lib_<slug>`, con
-  `accountId`, nombre y `linkedAt`, en JSON base64url, 30 días.
+  `accountId`, `storeId`, nombre, `linkedAt` y vencimiento a 30 días. **Va firmada**
+  (HMAC, `src/lib/session.ts`): sin firma, vencida o de otro comercio, no vale.
+- **La cuenta de un pedido la pone el servidor, de la sesión.** `placeOrderAction` no
+  acepta un `accountId` del navegador. Ver DEC-017.
 - **La sesión no tiene autoridad**: dice qué libreta es y nada más. Todo lo demás
   —saldo, pausa, disponible— se pregunta en cada operación.
 - Revocación: si `linkedAt` de la cuenta cambia respecto del guardado, la sesión deja

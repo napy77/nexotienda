@@ -7,6 +7,7 @@ import {
   sessionCookieValue,
 } from '@/lib/session';
 import { nexopos } from '@/lib/nexopos';
+import { libretaDeLaSesion } from '@/lib/libreta';
 import { NexoPosError } from '@/lib/nexopos/client';
 import type { NewOrder, TownSearchHit } from '@/lib/nexopos/types';
 import { money } from '@/lib/format';
@@ -115,10 +116,44 @@ function rechazoDeReglas(e: NexoPosError): Exclude<PlaceResult, { ok: true }> | 
   }
 }
 
-export async function placeOrderAction(input: NewOrder): Promise<PlaceResult> {
+/**
+ * **Quién compra sale de la sesión, nunca de lo que manda el navegador.**
+ *
+ * Una Server Action es un endpoint abierto: cualquiera la llama con los datos que
+ * quiera. Si la cuenta viniera en el pedido, alcanzaría con escribir el número de otro
+ * para anotarle una compra en la libreta. Por eso el tipo no la acepta, y si igual
+ * llega se pisa. La sesión se relee acá —y no se confía en la que vio la pantalla—
+ * para que una que se cortó recién no pueda comprar.
+ */
+export async function placeOrderAction(
+  storeSlug: string,
+  input: Omit<NewOrder, 'accountId'>,
+): Promise<PlaceResult> {
+  const { account, displayName } = await libretaDeLaSesion({
+    id: input.storeId,
+    slug: storeSlug,
+  });
+  if (input.paymentMethod === 'cuenta_corriente' && !account) {
+    return {
+      ok: false,
+      corregible: true,
+      // Con nombre y sin cuenta, la sesión vale pero NexoPOS no contestó: decirle que
+      // su libreta está cerrada sería afirmar algo que no sabemos (P5).
+      error: displayName
+        ? 'No pudimos consultar tu libreta. Probá de nuevo en un momento, o elegí otra forma de pago.'
+        : 'Tu libreta no está abierta acá. Volvé a entrar desde ClubPay, o elegí otra forma de pago.',
+    };
+  }
+
   let order;
   try {
-    order = await nexopos.createOrder(input);
+    /*
+      La cuenta va con cualquier forma de pago: NexoPOS la necesita para saber el nivel
+      cuando el comercio pide identificarse. No depende de `orderRules.enabled`, que
+      ellos prenden y apagan sin pensar en el resto. El nivel no se manda: lo averigua
+      NexoPOS.
+    */
+    order = await nexopos.createOrder({ ...input, accountId: account?.accountId });
   } catch (e) {
     // El comercio apagó Mercado Pago entre que se cargó la página y el clic. No es una
     // falla: el comprador elige otro medio y listo. El mensaje lo redacta NexoPOS.
@@ -335,6 +370,7 @@ export async function consultarEmparejamientoAction(
     sessionCookieName(storeSlug),
     sessionCookieValue({
       accountId: sesion.accountId,
+      storeId: sesion.storeId,
       displayName: sesion.displayName,
       linkedAt: sesion.linkedAt,
     }),

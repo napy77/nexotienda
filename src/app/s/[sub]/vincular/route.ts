@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { nexopos } from '@/lib/nexopos';
 import { sessionCookieName, sessionCookieOptions, sessionCookieValue } from '@/lib/session';
 
 /**
@@ -29,9 +30,11 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ sub: st
   if (request.nextUrl.searchParams.has('salir')) {
     res.cookies.delete(sessionCookieName(sub));
   } else if (acc) {
+    const store = await nexopos.getStore(sub);
+    if (!store) return new NextResponse('No existe ese comercio', { status: 404 });
     res.cookies.set(
       sessionCookieName(sub),
-      sessionCookieValue({ accountId: acc, displayName: 'Germán Yovan' }),
+      sessionCookieValue({ accountId: acc, storeId: store.id, displayName: 'Germán Yovan' }),
       sessionCookieOptions,
     );
   }

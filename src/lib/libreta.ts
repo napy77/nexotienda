@@ -34,8 +34,8 @@ export interface Libreta {
 export async function libretaDeLaSesion(
   store: Pick<Store, 'id' | 'slug'>,
 ): Promise<Libreta> {
-  const sesion = await getSesion(store.slug);
-  if (!sesion) return { account: null, displayName: null, caduca: false };
+  const { sesion, invalida } = await getSesion(store);
+  if (!sesion) return { account: null, displayName: null, caduca: invalida };
 
   let account: MerchantAccount | null = null;
   try {
