@@ -1,6 +1,7 @@
 # Estado actual
 
-Última revisión: **2026-11-23**
+Última revisión: **2026-12-27** (contra los documentos de NexoPOS y ClubPay y el código
+de NexoPOS)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -42,11 +43,11 @@ pueblo de **Morrison**.
 
 | Qué | Qué falta |
 |---|---|
-| **Emparejar la libreta en otra pantalla** (PC + código) | Construido y desplegado de este lado. **NexoPOS debe apuntar a `/pos/tienda/emparejar`** (llamaba a `/pos/tienda/pairings`, un nombre inventado). ClubPay tiene su punta y la pantalla de la app sale en la próxima versión |
-| **Botón "Ir a la tienda" en ClubPay** | ClubPay necesita `storefrontSlug` y `storefrontPublished` en la ficha del comercio. **Ese dato es de Nexo B2B** y es el único que impide que un comercio nuevo tenga tienda sin carga manual |
-| **Mercado Pago con plata real** | Probado contra el simulador. Ningún comercio lo tiene prendido todavía: la primera venta real la hace ClubPay, con plata de verdad, cuando Germán confirme el comercio de prueba |
+| **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Decidida. Diseño entregado en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`; **espera la aprobación de Germán. Nada construido** |
+| **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
-| **Identidad para pagar en mano (CR-0003)** | Construido detrás de «reglas apagadas»: ida a ClubPay, `volver`, `orderRules`, `creditEnabled`, los `code` y `review`. Probado con fixtures (`FIXTURES_REGLAS=on`, `FIXTURES_SIN_LIBRETA=on`). **Desplegado, sin efecto visible**: NexoPOS todavía no manda `orderRules`, no rechaza con los `code` nuevos y no canjea cuentas nacidas en la tienda (probado en Delfín, `P-FC3B51C5`, el 13/10). Pedido en `a-nexopos/cr-0003-lo-que-falta.md`. NexoPOS contestó (13/10): canje de cuentas nuevas y cuenta + contacto juntos **hechos, sin desplegar**; reglas y `review` esperan los topes de Germán. **Transición en `client.createOrder`**: un 400 sin `code` con cuenta y contacto se reintenta sin la cuenta — borrar cuando NexoPOS despliegue; a ClubPay, confirmar el `volver` del carrito en `a-clubpay/cr-0003-volver.md`. Respuesta en `docs/respuesta-cr-0003-identidad.md` |
+| **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. **Se puede borrar** el reintento de transición de `client.createOrder` (400 sin `code`): NexoPOS ya acepta cuenta y contacto juntos |
 | **Highlights** (más vendidos / más buscados) | Consumido. "Lo más buscado" va a estar vacío hasta que se junten búsquedas |
 
 ## Pendiente de otros equipos
@@ -55,43 +56,40 @@ pueblo de **Morrison**.
 
 1. **Aviso al comerciante cuando entra un pedido.** Marcado como lo más urgente desde
    la segunda tanda. `PENDIENTE DE VALIDAR` si se construyó.
-2. **Vencimiento del pedido (D19).** Ídem. `PENDIENTE DE VALIDAR`.
-3. **Webhooks** de cada transición, para dejar de sondear.
-4. Apuntar el emparejamiento al nombre correcto de ClubPay.
+   Al 27/12 su app móvil muestra un globito, consultando cada 20 s con la app abierta.
+2. **Vencimiento del pedido (D19).** No aparece en su código al 27/12.
+3. **Webhooks**: ya los tiene (estado y pago) y esperan nuestra URL y el secreto. Los
+   avisos se acumulan en su cola desde septiembre.
+4. **Ocultar los pedidos de Mercado Pago sin pagar**: hoy el comerciante los ve y los
+   puede aceptar.
 5. **Aviso de campaña invisible** — ver `a-nexopos/campanas-que-no-se-ven.md`.
 6. **Que el sync de fichas avise cuando el cursor no avanza** — ver
    `a-nexopos/fichas-sync-sin-aviso.md`.
 7. **Desplegar `phone` y `email` en la cuenta y `contact.email` en el pedido.** Hecho
-   y probado de su lado (23/11); sale con su próximo deploy. ClubPay todavía no les
-   manda celular ni correo en el canje.
+   y probado de su lado (23/11); sale con su próximo deploy. ClubPay ya puede
+   mandarlos en el canje, detrás de su variable `TIENDA_CONTACTO`.
 7. Nivel del medio del árbol de góndolas.
 8. Interruptor manual abierto/cerrado, con la caja como fuente opcional.
 9. Marca de desvinculación (`linkedAt` ya llega; confirmar que se mueve al desvincular).
 
-**ClubPay**: `storefrontSlug`/`storefrontPublished`, el botón, la pantalla "Entrar en
-otra pantalla", y aceptar vinculación por QR en el mostrador.
+**ClubPay**: nada pendiente de lo pedido. El botón «Ir a la tienda» funciona de punta a
+punta, el slug se lo manda NexoPOS desde el 13/10 y el QR de vinculación está publicado.
 
-**Nexo B2B**:
-
-1. **Arreglar la paginación de `/api/v1/fichas`**, que devuelve siempre la misma
-   página — ver `a-nexob2b/fichas-cursor-trabado.md`. Es lo que impide que cualquier
-   corrección del catálogo maestro llegue a NexoPOS y a la tienda.
-2. El slug en la ficha del comercio. **Nadie le escribió todavía.**
+**Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
+resincronizó el 23/9 (CR-0001).
 
 ## Problemas conocidos
 
-- **Los nombres corregidos en Nexo B2B no llegan a la tienda.** NexoTienda muestra lo
-  que manda NexoPOS sin caché; el que está trabado es el sync de fichas de NexoPOS,
-  con el cursor clavado en `2026-07-06 17:50:05.633` porque `/api/v1/fichas` de B2B
-  devuelve siempre la misma página: 57.125 fichas comparten `17:50:05.633760` y el
-  cursor viaja en milisegundos, así que el id nunca desempata (diagnosticado el
-  2026-09-23). Pedido a B2B y a NexoPOS.
+- **«Abre hoy a las…» puede salir mal en la portada.** `lib/horario.ts` usa la hora del
+  proceso, y `StoreHero` se calcula en el servidor, que según ClubPay corre en UTC. Con
+  un horario de 8:30 a 13 y de 17 a 21:30, a las 7 de la mañana dice «Abre hoy a las
+  17:00» (reproducido con `TZ=UTC` el 27/12). «Abierto ahora» está bien: lo manda NexoPOS.
 - **Una campaña cuyos productos están todos agotados desaparece sin aviso**, en un
   comercio con `showsOutOfStock: false`. El comportamiento es correcto; el problema es
   que el comerciante no se entera. Pedido a NexoPOS. Diagnóstico:
   `deploy/diagnostico-campanas.sh <slug>`.
-- **NexoTienda no recibe webhooks.** Consulta el pedido. NexoPOS confirmó que no nos
-  manda nada: los avisos quedan en su cola.
+- **NexoTienda no recibe webhooks.** Consulta el pedido. Los avisos de NexoPOS quedan en
+  su cola hasta que le demos una URL.
 - **`deploy/agregar-host.sh` es código muerto**: era para la lista explícita de hosts,
   anterior al certificado comodín.
 
