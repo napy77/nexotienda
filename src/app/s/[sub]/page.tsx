@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { arbolDe } from '@/lib/arbol';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { BadgeCheck, MapPin, Clock } from 'lucide-react';
-import { nexopos } from '@/lib/nexopos';
+import { nexopos, type Portada } from '@/lib/nexopos';
 import { libretaDeLaSesion } from '@/lib/libreta';
 import { StoreBrowser } from '@/components/StoreBrowser';
 import { StoreHome } from '@/components/StoreHome';
@@ -36,6 +36,21 @@ function camino(v: string | string[] | undefined): string[] {
 }
 
 const DE_A = 60;
+
+/** Navegando no se ven las estanterías: alcanza con las góndolas y las campañas. */
+async function soloGondolas(storeId: string): Promise<Portada> {
+  const [pasillos, campaigns] = await Promise.all([
+    nexopos.listPasillos(storeId),
+    nexopos.listCampaigns(storeId),
+  ]);
+  return {
+    pasillos,
+    campaigns,
+    highlights: { bestSellers: [], mostSearched: [] },
+    products: [],
+    fallback: [],
+  };
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { sub } = await params;
@@ -132,53 +147,27 @@ export default async function SubdomainPage({ params, searchParams }: Props) {
   const limit = Math.min(Math.max(Number(uno(sp.n)) || DE_A, DE_A), 600);
   const navegando = Boolean(pasilloId || query);
 
-  const [pasillos, campaigns, highlights, libreta] = await Promise.all([
-    nexopos.listPasillos(store.id),
-    nexopos.listCampaigns(store.id),
-    nexopos.listHighlights(store.id),
+  /*
+    Se pide lo que se va a mostrar y nada más: navegando, la página de la góndola; si
+    no, la portada, que trae solo los productos que nombran sus estanterías. Del árbol
+    viaja el nodo más profundo elegido, y NexoPOS resuelve la rama entera.
+  */
+  const [vitrina, pagina, libreta] = await Promise.all([
+    navegando ? soloGondolas(store.id) : nexopos.getHome(store.id),
+    navegando
+      ? nexopos.listProducts(store.id, {
+          pasillo: pasilloId,
+          sub: ruta[ruta.length - 1],
+          q: query || undefined,
+          limit,
+        })
+      : { items: [], total: 0 },
     libretaDeLaSesion(store),
   ]);
+  const { pasillos, campaigns, highlights } = vitrina;
   const { account, displayName: accountName } = libreta;
 
   const arbol = arbolDe(pasillos.find((p) => p.id === pasilloId));
-
-  /*
-    Se pide lo que se va a mostrar y nada más.
-
-    Antes se traía el catálogo completo y se filtraba acá: para una góndola de
-    sesenta productos eso eran siete mil filas de Delfín, de las que se descartaban
-    6.940. El filtro vive ahora donde están las filas, y del árbol solo viaja el nodo
-    más profundo elegido — NexoPOS resuelve la rama entera.
-  */
-  const pagina = navegando
-    ? await nexopos.listProducts(store.id, {
-        pasillo: pasilloId,
-        sub: ruta[ruta.length - 1],
-        q: query || undefined,
-        limit,
-      })
-    : { items: [], total: 0 };
-
-  // Para la portada alcanza con lo que las estanterías nombran. Los ids se juntan
-  // en una sola consulta en vez de una por estantería.
-  const idsDeEstanterias = navegando
-    ? []
-    : [
-        ...new Set([
-          ...campaigns.flatMap((c) => c.productIds),
-          ...highlights.bestSellers,
-          ...highlights.mostSearched,
-        ]),
-      ];
-  const [deEstanterias, muestra] = navegando
-    ? [[], []]
-    : await Promise.all([
-        nexopos.productsByIds(store.id, idsDeEstanterias),
-        // El relleno de la tienda sin campañas ni estadística. Doce, no siete mil.
-        idsDeEstanterias.length === 0
-          ? nexopos.listProducts(store.id, { limit: 12 }).then((r) => r.items)
-          : Promise.resolve([]),
-      ]);
 
   return (
     <StoreShell store={store} bleed={<StoreHero store={store} coverUrl={store.bannerUrl} />}>
@@ -205,8 +194,8 @@ export default async function SubdomainPage({ params, searchParams }: Props) {
           store={store}
           campaigns={campaigns}
           highlights={highlights}
-          products={deEstanterias}
-          fallback={muestra}
+          products={vitrina.products}
+          fallback={vitrina.fallback}
           gondolas={pasillos.length}
         />
       </StoreBrowser>

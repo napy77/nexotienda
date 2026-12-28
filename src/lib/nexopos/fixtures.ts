@@ -25,7 +25,8 @@ import type {
   TownSearchResult,
 } from './types';
 import { arbolDe, productosDe } from '@/lib/arbol';
-import { NexoPosError } from './client';
+import { NexoPosError } from '@compartido/nexopos/http';
+import { portadaDe } from '@compartido/portada';
 
 const TIENE_FORMA_DE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -397,6 +398,8 @@ orders.set('ORD-DEMO-CANCEL', {
 });
 
 export const fixtures: NexoPosPort = {
+  getHome: (storeId) => portadaDe(fixtures, storeId),
+
   async resolveHost(sub) {
     if (sub === TOWN.slug) return { kind: 'town', townSlug: TOWN.slug, name: TOWN.name };
     const store = stores.find((s) => s.slug === sub);

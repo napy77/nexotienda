@@ -295,6 +295,23 @@ es el de la cuenta de Google, sin usar nada de Google); acá no hay pantallas de
 **Afecta** NexoTienda, NexoPOS, ClubPay. Pedidos: `a-clubpay/cuenta-unica.md` y
 `a-nexopos/login-unico-y-app.md`.
 
+## DEC-019 — La API propia lee, y la web puede no usarla
+
+**Fecha** 2026-12-28 · **Estado** construido, la web sin pasar · **Decidió** Germán (etapa 1 del ADR-0005)
+
+**Decisión.** Un proceso aparte (`backend/`) expone el catálogo. La web elige con
+`NEXOTIENDA_API_URL` si lee de ahí o de NexoPOS directo. La traducción es una sola.
+
+**Consecuencias.**
+- Afina DEC-002: **todavía no hay base**. Se crea con los avisos, que es lo primero para
+  guardar.
+- La API es pública y NexoPOS no filtra por tienda publicada: lo filtra la nuestra.
+- La web no cambia sola de camino si la API falla. Taparía la falla; systemd la reinicia.
+- `compartido/` tiene solo lo que hoy usan dos. Las otras reglas (`horario`, `credit`…) se
+  mudan cuando la app las necesite.
+
+**Afecta** NexoTienda.
+
 ---
 
 ## Abiertas

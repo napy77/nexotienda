@@ -32,6 +32,7 @@ APP_DIR=/opt/nexotienda
 APP_USER=nexotienda
 DOMAIN=nexotienda.app
 PORT=3100
+API_PORT=4020
 
 if [[ $EUID -ne 0 ]]; then
   echo "Ejecutar como root: sudo bash $0" >&2
@@ -59,6 +60,13 @@ if ss -lntp 2>/dev/null | grep -q ":${PORT}\b"; then
   fi
 fi
 
+# Lo mismo con el de la API.
+if ss -lntp 2>/dev/null | grep -q ":${API_PORT}\b"; then
+  if ! systemctl is-active --quiet nexotienda-api; then
+    fail "El puerto ${API_PORT} está ocupado por otra cosa. Se cambia con API_PORT en $APP_DIR/.env, acá y en deploy/nginx-nexotienda-api.conf."
+  fi
+fi
+
 if ! id "$APP_USER" &>/dev/null; then
   useradd --system --create-home --shell /bin/bash "$APP_USER"
   echo "  usuario de sistema '$APP_USER' creado"
@@ -68,7 +76,15 @@ echo "══ 2/6 · Código fuente ═══════════════
 if [[ -d "$APP_DIR/.git" ]]; then
   # git como el dueño del repo: root lo rechaza por "dubious ownership".
   sudo -u "$APP_USER" git -C "$APP_DIR" fetch --quiet origin
+  ANTES=$(sudo -u "$APP_USER" git -C "$APP_DIR" rev-parse HEAD)
   sudo -u "$APP_USER" git -C "$APP_DIR" pull --ff-only
+  # bash sigue leyendo el script viejo aunque el pull lo haya cambiado: si cambió, se
+  # arranca de nuevo con el que vino. Si no, sus pasos nuevos quedarían para la próxima.
+  if [[ -z "${NEXOTIENDA_DE_NUEVO:-}" ]] &&
+    ! sudo -u "$APP_USER" git -C "$APP_DIR" diff --quiet "$ANTES" HEAD -- deploy/deploy.sh; then
+    echo "  el script de deploy cambió: se arranca de nuevo con el que vino"
+    NEXOTIENDA_DE_NUEVO=1 exec bash "$APP_DIR/deploy/deploy.sh"
+  fi
 else
   git clone "$REPO_URL" "$APP_DIR"
   chown -R "$APP_USER:$APP_USER" "$APP_DIR"
@@ -118,10 +134,32 @@ fi
 echo "══ 4/6 · Dependencias y build ═══════════════════════════════════"
 # El .env va antes del build: las NEXT_PUBLIC_* se hornean al compilar.
 sudo -u "$APP_USER" bash -c "cd $APP_DIR && npm ci && npm run build"
+sudo -u "$APP_USER" bash -c "cd $APP_DIR/backend && npm ci && npm run build"
 
 echo "══ 5/6 · Servicio ═══════════════════════════════════════════════"
 cp "$APP_DIR/deploy/nexotienda.service" /etc/systemd/system/
+cp "$APP_DIR/deploy/nexotienda-api.service" /etc/systemd/system/
 systemctl daemon-reload
+
+# La API va primero: si la web lee de ella, tiene que estar cuando la web arranque.
+systemctl enable --quiet nexotienda-api
+systemctl restart nexotienda-api
+API_OK=""
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if curl -fs -m 2 -o /dev/null "http://127.0.0.1:${API_PORT}/health"; then API_OK=1; break; fi
+  sleep 1
+done
+if [[ -n "$API_OK" ]]; then
+  echo "  API activa en :${API_PORT}"
+else
+  journalctl -u nexotienda-api -n 20 --no-pager
+  # Solo es grave si la web depende de ella.
+  if grep -qE "^NEXOTIENDA_API_URL=.+" "$ENV_FILE"; then
+    fail "La API no levantó y la web lee de ella. La web NO se reinició. Para volver atrás: vaciar NEXOTIENDA_API_URL en $ENV_FILE y correr esto de nuevo."
+  fi
+  echo "  ⚠ La API no levantó. La web no la usa todavía, así que se sigue."
+fi
+
 systemctl enable --quiet nexotienda
 systemctl restart nexotienda
 
@@ -144,6 +182,21 @@ else
   echo "  config ya existe (la administra certbot), no se toca"
 fi
 
+# La API, en su propio archivo. Si nginx no la valida se saca: este nginx también atiende a
+# NexoPOS y a ClubPay, y un archivo roto les impediría recargar a ellos.
+API_SITE=/etc/nginx/sites-available/nexotienda-api
+if [[ -n "$API_OK" && ! -f "$API_SITE" && -d "/etc/letsencrypt/live/${DOMAIN}" ]]; then
+  cp "$APP_DIR/deploy/nginx-nexotienda-api.conf" "$API_SITE"
+  ln -sf "$API_SITE" /etc/nginx/sites-enabled/nexotienda-api
+  if nginx -t 2>/dev/null; then
+    echo "  api.${DOMAIN} instalada"
+  else
+    nginx -t || true
+    rm -f "$API_SITE" /etc/nginx/sites-enabled/nexotienda-api
+    echo "  ⚠ nginx no validó la config de la API y se sacó. La tienda sigue igual."
+  fi
+fi
+
 nginx -t || fail "La config de nginx no valida. NO se recargó: los otros sitios siguen andando."
 systemctl reload nginx
 
@@ -159,9 +212,14 @@ else
   echo "  ⚠ La app contestó ${LOCAL} para supersol.${DOMAIN}, no 200."
   echo "    Revisar:  journalctl -u nexotienda -n 50 --no-pager"
 fi
+if grep -qE "^NEXOTIENDA_API_URL=.+" "$ENV_FILE"; then
+  echo "  La web lee el catálogo de nuestra API."
+else
+  echo "  La web lee el catálogo directo de NexoPOS (NEXOTIENDA_API_URL está vacía)."
+fi
 
 echo
-echo "  Logs:      journalctl -u nexotienda -f"
+echo "  Logs:      journalctl -u nexotienda -f   (la API: -u nexotienda-api)"
 echo "  Reiniciar: systemctl restart nexotienda"
 echo
 if [[ ! -d "/etc/letsencrypt/live/${DOMAIN}" ]]; then

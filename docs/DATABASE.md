@@ -3,7 +3,8 @@
 ## NexoTienda no tiene base de datos
 
 Verificado en el código: no hay ORM, ni cliente SQL, ni migraciones, ni dependencia de
-ningún motor. **NexoTienda no es dueña de ningún dato del negocio.** Lee de NexoPOS y
+ningún motor, tampoco en `backend/`. La base propia que decidió el ADR-0005 se crea con los
+avisos (etapa 4), que es lo primero que hay para guardar. **NexoTienda no es dueña de ningún dato del negocio.** Lee de NexoPOS y
 escribe pedidos y pagos contra NexoPOS.
 
 Esto es deliberado (ver `DECISIONS.md`, DEC-002) y es lo que hace que la tienda sea

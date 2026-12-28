@@ -1,6 +1,6 @@
 # Contratos que no se pueden romper
 
-La fuente de verdad es **`src/lib/nexopos/types.ts`**. Este documento explica **qué
+La fuente de verdad es **`compartido/nexopos/types.ts`**. Este documento explica **qué
 significa** cada cosa y **qué pasa si cambia**. Un cambio acá se avisa a NexoPOS y a
 ClubPay antes de hacerlo.
 

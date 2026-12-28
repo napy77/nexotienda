@@ -1,0 +1,20 @@
+[Unit]
+Description=NexoTienda API (lectura para la web y la app)
+After=network.target
+
+[Service]
+Type=simple
+User=nexotienda
+WorkingDirectory=/opt/nexotienda/backend
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/nexotienda/.env
+# Solo escucha en 127.0.0.1:4020. A internet sale por nginx.
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

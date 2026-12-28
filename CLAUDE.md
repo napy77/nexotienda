@@ -17,6 +17,7 @@ fidelización; identidad del comprador).
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · systemd + nginx.
+La API propia (`backend/`): Node + Express, solo lectura.
 Sin base de datos. Sin ORM. Estado propio: cookies `httpOnly` y `localStorage`.
 
 ## Estructura
@@ -24,7 +25,9 @@ Sin base de datos. Sin ORM. Estado propio: cookies `httpOnly` y `localStorage`.
 ```
 src/app/            rutas. Todo cuelga de /s/[sub]/ — el subdominio lo reescribe proxy.ts
 src/components/     UI
-src/lib/nexopos/    el contrato con NexoPOS: types.ts (port), client.ts (HTTP), fixtures.ts
+src/lib/nexopos/    pedidos y cuentas (client.ts), datos de prueba (fixtures.ts) y de dónde se lee (index.ts)
+compartido/         lo que usan la web, la API y la app: tipos, catálogo de NexoPOS, portada, cliente de la API
+backend/            la API propia, con su package.json. No importa nada de src/
 src/lib/*.ts        reglas: horario, cerrado, credit, libreta, session, slug, arbol
 deploy/             scripts de despliegue y diagnóstico
 docs/               documentación (ver abajo)
@@ -75,7 +78,8 @@ está resumido en `docs/DECISIONS.md`.
 | Tarea | Documentos |
 |---|---|
 | Cualquiera | `CLAUDE.md` + `docs/CURRENT_STATE.md` |
-| Tocar el contrato con NexoPOS | `docs/API_CONTRACTS.md`, `src/lib/nexopos/types.ts` |
+| Tocar el contrato con NexoPOS | `docs/API_CONTRACTS.md`, `compartido/nexopos/types.ts` |
+| Tocar nuestra API | `docs/API_PROPIA.md` |
 | Integraciones, quién manda qué | `docs/INTEGRATIONS.md` |
 | Entender por qué algo es así | `docs/DECISIONS.md` |
 | Estructura, flujos, componentes | `docs/ARCHITECTURE.md` |
@@ -88,6 +92,7 @@ está resumido en `docs/DECISIONS.md`.
 - **Despliegue manual.** Después de pushear, el comando va explícito en la respuesta:
   `sudo bash /opt/nexotienda/deploy/deploy.sh`. Pushear no es desplegar.
 - **Verificar antes de afirmar.** `npm run lint` (es `tsc --noEmit`) y `npx next build`.
+  Si se tocó `backend/` o `compartido/`, también `npm run lint` y `npm test` en `backend/`.
   Si algo se puede comprobar con un `curl` o levantando el server, se comprueba.
 - **Un archivo de `docs/a-*` tiene un solo destinatario** y se reenvía tal cual.
 - Al terminar una tarea que cambie el estado del sistema, actualizar

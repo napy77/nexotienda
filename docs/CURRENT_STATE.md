@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 |---|---|
 | **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Decidida. Diseño entregado en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`; **decisiones de producto cerradas el 27/12. Nada construido** |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 hecha el 28/12, sin desplegar**: la API de lectura (`API_PROPIA.md`) y la web lista para usarla. Falta desplegar, comparar y prender `NEXOTIENDA_API_URL` (`DEPLOYMENT.md`). Sigue la etapa 2, la app |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
@@ -100,7 +100,7 @@ resincronizó el 23/9 (CR-0001).
 
 ## Deuda técnica
 
-- **Sin tests.** No hay suite de ningún tipo. `npm run lint` es `tsc --noEmit`.
+- **La web no tiene tests.** Solo la API (`cd backend && npm test`). `npm run lint` es `tsc --noEmit`.
 - **`src/lib/nexopos/fixtures.data.ts`** es el volcado del prototipo de diseño. Se
   borra entero el día que no haga falta el modo sin API.
 - **La portada pide el catálogo a NexoPOS aunque solo muestre estanterías**: se pide
@@ -110,9 +110,12 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **API propia de lectura** (28/12, DEC-019). La tienda por los dos caminos da lo mismo en
+  11 pantallas contra un NexoPOS simulado; falta compararla con los comercios reales, en el
+  servidor. **Sin desplegar.**
 - **Mis pedidos, validar correo o celular desde el checkout, pedidos sin pagar y clave de
-  repetición** (28/12). Probado contra un NexoPOS simulado, no contra el real. **Sin
-  desplegar.**
+  repetición** (28/12). Probado contra un NexoPOS simulado. **Desplegado el
+  28/12.**
 - **Sesión de la libreta firmada** (27/12, DEC-017), y la cuenta del pedido sale de la
   sesión. **Desplegado el 27/12.** Quien tenía la libreta abierta entra de nuevo una vez
   desde ClubPay.

@@ -30,6 +30,12 @@ Ver `DATABASE.md`.
             NexoPOS  ──►  ClubPay
 ```
 
+Al lado corre **nuestra API** (`backend/`, systemd, :4020), que lee el catálogo de NexoPOS y
+sale a internet en `api.nexotienda.app` para la app. La web la usa si está puesta
+`NEXOTIENDA_API_URL`; si no, lee de NexoPOS directo. Los dos caminos usan la misma
+traducción (`compartido/`). Los pedidos y las cuentas van siempre directo. Ver
+`API_PROPIA.md`.
+
 NexoTienda **nunca** habla con ClubPay directamente. Ver `INTEGRATIONS.md`.
 
 ## Ruteo por subdominio
@@ -71,7 +77,7 @@ Ningún componente sabe cuál está activa.
 
 | Port | Archivo | Implementaciones | Cómo se elige |
 |---|---|---|---|
-| `NexoPosPort` | `src/lib/nexopos/types.ts` | `client.ts` (HTTP) · `fixtures.ts` | `NEXOPOS_API_URL` no vacío → HTTP |
+| `NexoPosPort` | `compartido/nexopos/types.ts` | `client.ts` (HTTP) · `fixtures.ts` | `NEXOPOS_API_URL` no vacío → HTTP |
 
 `src/lib/nexopos/client.ts` es además **la capa de traducción**: la API no habla
 exactamente la forma del dominio (`hours`→`schedule`, `townSlug`→`regions[]`,
