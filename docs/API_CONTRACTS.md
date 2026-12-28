@@ -107,9 +107,19 @@ recibido → aceptado → listo → [en_camino] → entregado
 - `paymentMethod: "online"` **es Mercado Pago** y nada más.
 - `accountId` + `contact`: con sesión, `accountId` va con cualquier forma de pago;
   `contact` va siempre salvo a la libreta. **`orderRules.enabled` no es señal de
-  nada más que «este comercio pide identificarse»** (lo pidió NexoPOS). Mientras el
-  NexoPOS desplegado los rechace juntos (400 sin `code`), el adapter reintenta sin la
-  cuenta — transición, se borra cuando confirmen. **El nivel no se manda.**
+  nada más que «este comercio pide identificarse»** (lo pidió NexoPOS). **El nivel no se
+  manda.**
+- `idempotencyKey`: una por intento de compra y la misma al reintentar
+  (`src/lib/intento.ts`). Repetida con el mismo pedido devuelve **200** con el que ya
+  entró; con otros datos, 409 `clave_repetida` y `orderCode`. Un rechazo no la gasta.
+- `requiredLevel` viaja en `nivel_insuficiente`, `excede_tope_monto` y
+  `excede_tope_productos`, con `requiredLevelMaxTotalCents` y `requiredLevelMaxItems`: el
+  nivel más bajo que acepta **ese** pedido. 1 → `/cuenta?paso=correo`, 2 →
+  `/cuenta?paso=celular` en ClubPay; 3 no se ofrece. `volver` regresa **sin token**.
+- `requiere_cuenta` con sesión abierta: la cuenta ya no existe. Se cierra la sesión.
+- **Mercado Pago sin pagar no le llega al comercio.** A las dos horas del último intento
+  queda `cancelado` con `cancelledBy: "vencimiento"` (`cancelReason` es del sistema). **Si
+  el pago entra después, vuelve a `recibido`**: ese cancelado no es final.
 - **Transferencia no existe en `POST /v1/orders`.** Con la API real nunca se ofrece
   (el adapter arma efectivo, Mercado Pago y libreta); solo aparece en fixtures.
 - Rechazos del CR-0003, 409 con `{ error, code }`: `requiere_cuenta` y
@@ -127,6 +137,15 @@ recibido → aceptado → listo → [en_camino] → entregado
 - `paymentError` — el motivo del rechazo, escrito por NexoPOS **para el comprador**.
   Se muestra tal cual.
 - **NexoTienda nunca declara un pedido pagado.** No hay método para eso en el port.
+
+## Mis pedidos
+
+```
+GET /v1/cuentas/:accountId/pedidos?storeId=&limit=&cursor=   →  { items, nextCursor }
+```
+
+Clave de **cuentas**. Solo los de ese comercio (P3) y los que hizo esa cuenta de ClubPay.
+Incluye los que falta pagar. `nextCursor: null` es que no hay más.
 
 ## Cobro
 

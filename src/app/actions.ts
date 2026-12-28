@@ -7,7 +7,8 @@ import {
   sessionCookieValue,
 } from '@/lib/session';
 import { nexopos } from '@/lib/nexopos';
-import { libretaDeLaSesion } from '@/lib/libreta';
+import { libretaDeLaSesion, pideLoginSiempre } from '@/lib/libreta';
+import { validacionPara, type Validacion } from '@/lib/identidad';
 import { NexoPosError } from '@/lib/nexopos/client';
 import type { NewOrder, TownSearchHit } from '@/lib/nexopos/types';
 import { money } from '@/lib/format';
@@ -31,8 +32,40 @@ type PlaceResult =
    *
    * `identificarse`: lo que lo arregla es entrar con ClubPay. La pantalla ofrece el
    * botón al lado del mensaje.
+   *
+   * `validar`: lo que lo arregla es validar el correo o el celular. Trae la frase que
+   * dice qué gana la persona con eso.
+   *
+   * `yaEntro`: el código del pedido que sí había entrado en un intento anterior.
    */
-  | { ok: false; error: string; corregible?: boolean; identificarse?: boolean };
+  | {
+      ok: false;
+      error: string;
+      corregible?: boolean;
+      identificarse?: boolean;
+      validar?: { paso: Validacion; oferta: string };
+      yaEntro?: string;
+    };
+
+/**
+ * La salida que se ofrece cuando el pedido supera lo que el comercio acepta para el
+ * nivel de la persona. Los topes son los que mandó NexoPOS para **ese** nivel; el que no
+ * vino no se menciona (P6).
+ */
+function ofertaDeValidar(e: NexoPosError): { paso: Validacion; oferta: string } | undefined {
+  const paso = validacionPara(e.dato('requiredLevel'));
+  if (!paso) return undefined;
+  const que = `Validá tu ${paso}`;
+  const monto = e.dato('requiredLevelMaxTotalCents');
+  const items = e.dato('requiredLevelMaxItems');
+  if (e.code === 'excede_tope_monto' && monto !== null) {
+    return { paso, oferta: `${que} y podés pedir hasta ${money(monto)}.` };
+  }
+  if (e.code === 'excede_tope_productos' && items !== null) {
+    return { paso, oferta: `${que} y podés pedir hasta ${items} productos distintos.` };
+  }
+  return { paso, oferta: `${que} y podés hacer este pedido.` };
+}
 
 /**
  * Los rechazos del CR-0003, por `code` y nunca por el texto.
@@ -54,22 +87,23 @@ function rechazoDeReglas(e: NexoPosError): Exclude<PlaceResult, { ok: true }> | 
         identificarse: true,
         error:
           suyo ??
-          'Para pagar al retirar o al recibir, este comercio pide que te identifiques con ClubPay.',
+          'Para hacer este pedido, entrá con tu cuenta de ClubPay.',
       };
     case 'nivel_insuficiente':
       return {
         ok: false,
         corregible: true,
-        identificarse: true,
+        validar: ofertaDeValidar(e),
         error:
           suyo ??
-          'Para pagar al retirar o al recibir, este comercio pide que confirmes tu email en ClubPay.',
+          'Para pagar al retirar o al recibir, este comercio pide que valides tu cuenta de ClubPay.',
       };
     case 'excede_tope_monto': {
       const tope = e.dato('maxTotalCents');
       return {
         ok: false,
         corregible: true,
+        validar: ofertaDeValidar(e),
         error:
           suyo ??
           (tope !== null
@@ -82,6 +116,7 @@ function rechazoDeReglas(e: NexoPosError): Exclude<PlaceResult, { ok: true }> | 
       return {
         ok: false,
         corregible: true,
+        validar: ofertaDeValidar(e),
         error:
           suyo ??
           (tope !== null
@@ -110,6 +145,14 @@ function rechazoDeReglas(e: NexoPosError): Exclude<PlaceResult, { ok: true }> | 
       return {
         ok: false,
         error: suyo ?? 'Este comercio no está tomando pedidos online de esta cuenta. Comunicate con el comercio.',
+      };
+    // Un intento anterior entró y la respuesta se perdió; después cambió el carrito.
+    case 'clave_repetida':
+      return {
+        ok: false,
+        corregible: true,
+        yaEntro: e.texto('orderCode') ?? undefined,
+        error: suyo ?? 'Ese pedido ya había entrado con otros datos. Miralo antes de hacer otro.',
       };
     default:
       return null;
@@ -145,6 +188,18 @@ export async function placeOrderAction(
     };
   }
 
+  // La pantalla ya lo pide, pero esto es un endpoint abierto: acá se decide.
+  if (pideLoginSiempre() && !account) {
+    return {
+      ok: false,
+      corregible: true,
+      identificarse: !displayName,
+      error: displayName
+        ? 'No pudimos consultar tu cuenta. Probá de nuevo en un momento.'
+        : 'Para hacer el pedido, entrá con tu cuenta de ClubPay.',
+    };
+  }
+
   let order;
   try {
     /*
@@ -153,7 +208,16 @@ export async function placeOrderAction(
       ellos prenden y apagan sin pensar en el resto. El nivel no se manda: lo averigua
       NexoPOS.
     */
-    order = await nexopos.createOrder({ ...input, accountId: account?.accountId });
+    const pedido = { ...input, accountId: account?.accountId };
+    try {
+      order = await nexopos.createOrder(pedido);
+    } catch (e) {
+      // Se cortó la red: puede haber entrado o no. Con la clave se pregunta de nuevo sin
+      // riesgo, porque si entró devuelve ese. Sin clave, repetir podría duplicarlo.
+      if (e instanceof NexoPosError || !input.idempotencyKey) throw e;
+      console.warn('[nexotienda] createOrder se cortó, se reintenta con la misma clave', e);
+      order = await nexopos.createOrder(pedido);
+    }
   } catch (e) {
     // El comercio apagó Mercado Pago entre que se cargó la página y el clic. No es una
     // falla: el comprador elige otro medio y listo. El mensaje lo redacta NexoPOS.
@@ -169,6 +233,13 @@ export async function placeOrderAction(
       if (r) {
         // Al log igual: si un comercio rechaza mucho, alguien lo va a querer saber.
         console.warn(`[nexotienda] pedido rechazado por las reglas del comercio: ${e.code}`);
+        if (e.code === 'requiere_cuenta' && account) {
+          // Con sesión abierta quiere decir que la cuenta ya no existe: la dio de baja o
+          // la unió con otra. Se cierra acá para que vuelva a entrar.
+          (await cookies()).delete(sessionCookieName(storeSlug));
+        }
+        // Validar es de quien tiene cuenta. Sin sesión, primero hay que entrar.
+        if (r.validar && !account) return { ...r, validar: undefined, identificarse: true };
         return r;
       }
     }
@@ -177,6 +248,14 @@ export async function placeOrderAction(
     // está armado esto por dentro. Lo que sí sirve es que sepa que el pedido no
     // salió y que puede llamar al comercio.
     console.error('[nexotienda] createOrder falló', e);
+    // Sin respuesta o con una falla de ellos, no sabemos si entró: no se afirma (P5).
+    if (input.idempotencyKey && (!(e instanceof NexoPosError) || e.status >= 500)) {
+      return {
+        ok: false,
+        error:
+          'No pudimos confirmar si tu pedido entró. Podés probar de nuevo: si ya había entrado, no se repite.',
+      };
+    }
     return {
       ok: false,
       // Sin prometer que reintentar sirve: si el pedido no salió, puede ser algo
@@ -184,6 +263,12 @@ export async function placeOrderAction(
       // botón para hacerlo está al lado de este mensaje.
       error: 'No pudimos mandar tu pedido.',
     };
+  }
+
+  // `call` traduce el 404 a `null`: para un pedido nuevo es que no entró.
+  if (!order) {
+    console.error('[nexotienda] createOrder contestó 404');
+    return { ok: false, error: 'No pudimos mandar tu pedido.' };
   }
 
   // Solo Mercado Pago se cobra acá. El efectivo y la transferencia los confirma el
@@ -197,8 +282,8 @@ export async function placeOrderAction(
     order.code,
     await urlDelPedido(order.storeSlug, order.code),
   );
-  // Si el link no salió, el pedido igual existe y le llegó al comercio. La pantalla
-  // del pedido ofrece pagarlo de nuevo; no se borra una compra por un cobro fallido.
+  // Si el link no salió, el pedido igual existe, y el comercio lo va a ver cuando se
+  // pague. La pantalla del pedido ofrece pagarlo de nuevo.
   return { ok: true, code: order.code, checkoutUrl: pago.ok ? pago.checkoutUrl : undefined };
 }
 

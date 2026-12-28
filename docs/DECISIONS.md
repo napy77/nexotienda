@@ -275,7 +275,7 @@ persona ve «Tu libreta se cerró acá» y vuelve a entrar desde ClubPay. La API
 
 ## DEC-018 — Toda compra pide login, y el login es solo autenticación
 
-**Fecha** 2026-12-27 · **Estado** decidido, **sin construir** · **Decidió** Germán
+**Fecha** 2026-12-27 · **Estado** construido, **apagado** (`TIENDA_PIDE_LOGIN`) hasta el 15/01/2027 · **Decidió** Germán
 
 **Decisión.** Se mira sin cuenta. Al cerrar el pedido se entra con la cuenta de ClubPay o se
 crea, en la web y en la app y con cualquier forma de pago. El comercio no necesita tener nada

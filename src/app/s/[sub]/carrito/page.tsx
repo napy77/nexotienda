@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { nexopos } from '@/lib/nexopos';
-import { libretaDeLaSesion } from '@/lib/libreta';
+import { libretaDeLaSesion, pideLoginSiempre } from '@/lib/libreta';
 import { Checkout } from '@/components/Checkout';
 import { StoreShell } from '@/components/StoreShell';
 
@@ -9,8 +9,7 @@ export default async function CarritoPage({ params }: { params: Promise<{ sub: s
   const store = await nexopos.getStore(sub);
   if (!store) notFound();
 
-  // Lo normal es no tener cuenta: se compra y se paga, sin identificarse. Con
-  // cuenta no quiere decir con libreta: eso lo dice `account.creditEnabled`.
+  // Sin `TIENDA_PIDE_LOGIN`, se puede comprar sin identificarse. Con cuenta no quiere decir con libreta: eso lo dice `account.creditEnabled`.
   const { account } = await libretaDeLaSesion(store);
 
   return (
@@ -19,6 +18,7 @@ export default async function CarritoPage({ params }: { params: Promise<{ sub: s
       <Checkout
         store={store}
         account={account}
+        pideLogin={pideLoginSiempre()}
         // Se lee acá, en el servidor y en cada pedido, y no con `NEXT_PUBLIC_`: así
         // cambiarla no obliga a recompilar.
         clubpayWeb={process.env.CLUBPAY_WEB_URL || 'https://www.clubpay.com.ar'}

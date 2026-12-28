@@ -683,7 +683,12 @@ export interface Order {
    * corta. La plataforma no arbitra: acerca a las dos personas (D36).
    */
   cancelReason?: string;
-  /** Quién canceló: el comercio, el comprador, o el vencimiento automático (D19). */
+  /**
+   * Quién canceló: el comercio, el comprador, o el sistema (`vencimiento`): un pedido
+   * de Mercado Pago que no se pagó en dos horas. En ese caso el comercio nunca lo vio y
+   * `cancelReason` no lo escribió él. **Y puede reabrirse**: si el pago entra después,
+   * vuelve a `recibido`.
+   */
   cancelledBy?: 'comercio' | 'comprador' | 'vencimiento';
   cancelledAt?: string;
   /**
@@ -709,6 +714,24 @@ export interface Order {
    * ClubPay que no contestó—. Al comprador no se le cuenta el motivo.
    */
   review?: { reason: string };
+}
+
+/** Un pedido en la lista de «Mis pedidos». El detalle se ve en la pantalla del pedido. */
+export interface OrderSummary {
+  code: string;
+  createdAt: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  totalCents: number;
+  slotKind: 'retiro' | 'reparto';
+  slotLabel: string;
+}
+
+export interface OrderPage {
+  items: OrderSummary[];
+  /** Va tal cual en el pedido siguiente. `null` es que no hay más. */
+  nextCursor: string | null;
 }
 
 export interface NewOrder {
@@ -741,6 +764,12 @@ export interface NewOrder {
    * total, y la diferencia se descubriría recién al pagar.
    */
   expectedTotalCents?: number;
+  /**
+   * Una por intento de compra, y **la misma al reintentar**: si la respuesta se perdió
+   * en el camino pero el pedido entró, NexoPOS devuelve ese en vez de crear otro. Un
+   * rechazo no la gasta. Ver `lib/intento.ts`.
+   */
+  idempotencyKey?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -852,6 +881,11 @@ export interface NexoPosPort {
 
   createOrder(order: NewOrder): Promise<Order>;
   getOrder(code: string): Promise<Order | null>;
+  /**
+   * Los pedidos de esta persona EN ESTE COMERCIO, del más nuevo al más viejo. Trae
+   * también los que falta pagar, que el comerciante no ve.
+   */
+  listOrders(storeId: string, accountId: string, cursor?: string): Promise<OrderPage>;
   /**
    * Pide el link de Mercado Pago para un pedido `online`.
    *

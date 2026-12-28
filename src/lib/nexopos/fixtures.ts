@@ -667,6 +667,13 @@ export const fixtures: NexoPosPort = {
     return order;
   },
 
+  async listOrders(storeId, accountId) {
+    const items = [...orders.values()]
+      .filter((o) => o.storeId === storeId && o.accountId === accountId)
+      .reverse();
+    return { items, nextCursor: null };
+  },
+
   async getOrder(code) {
     const order = orders.get(code);
     if (!order) return null;

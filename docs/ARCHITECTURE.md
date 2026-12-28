@@ -59,6 +59,7 @@ debe aparecer en nada que salga del repo.
 | `/s/[sub]/carrito` | Checkout |
 | `/s/[sub]/pedido/[code]` | Seguimiento del pedido |
 | `/s/[sub]/libreta` | Cuenta corriente con ese comercio |
+| `/s/[sub]/pedidos` | «Mis pedidos» con ese comercio, según la sesión |
 | `/s/[sub]/entrar` (route) | Canje del token de ClubPay → abre sesión de libreta |
 | `/s/[sub]/salir` (route, POST) | Cierra la sesión de libreta de ese comercio |
 | `/s/[sub]/vincular` (route) | **Solo desarrollo.** Simula el vínculo; 404 en producción |

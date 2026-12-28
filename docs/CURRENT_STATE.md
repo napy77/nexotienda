@@ -1,7 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-27** (contra los documentos de NexoPOS y ClubPay y el código
-de NexoPOS)
+Última revisión: **2026-12-28** (contra la respuesta de NexoPOS sobre el login único)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -43,11 +42,12 @@ pueblo de **Morrison**.
 
 | Qué | Qué falta |
 |---|---|
+| **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
 | **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Decidida. Diseño entregado en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`; **decisiones de producto cerradas el 27/12. Nada construido** |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
-| **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. **Se puede borrar** el reintento de transición de `client.createOrder` (400 sin `code`): NexoPOS ya acepta cuenta y contacto juntos |
+| **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
 | **Highlights** (más vendidos / más buscados) | Consumido. "Lo más buscado" va a estar vacío hasta que se junten búsquedas |
 
 ## Pendiente de otros equipos
@@ -60,8 +60,7 @@ pueblo de **Morrison**.
 2. **Vencimiento del pedido (D19).** No aparece en su código al 27/12.
 3. **Webhooks**: ya los tiene (estado y pago) y esperan nuestra URL y el secreto. Los
    avisos se acumulan en su cola desde septiembre.
-4. **Ocultar los pedidos de Mercado Pago sin pagar**: hoy el comerciante los ve y los
-   puede aceptar.
+4. ~~Ocultar los pedidos de Mercado Pago sin pagar~~: hecho y desplegado el 28/12.
 5. **Aviso de campaña invisible** — ver `a-nexopos/campanas-que-no-se-ven.md`.
 6. **Que el sync de fichas avise cuando el cursor no avanza** — ver
    `a-nexopos/fichas-sync-sin-aviso.md`.
@@ -72,10 +71,12 @@ pueblo de **Morrison**.
 8. Interruptor manual abierto/cerrado, con la caja como fuente opcional.
 9. Marca de desvinculación (`linkedAt` ya llega; confirmar que se mueve al desvincular).
 10. **Login con clave de plataforma, niveles, lista de pedidos y lo que necesita la app**
-    (DEC-018): `a-nexopos/login-unico-y-app.md`, escrito el 27/12.
+    (DEC-018): los diez puntos hechos y desplegados el 28/12 (`1630023`). Contestamos en
+    `a-nexopos/respuesta-login-unico.md`.
 
 **ClubPay**: el login único y el celular como nivel 2 (DEC-018), en
-`a-clubpay/cuenta-unica.md`, escrito el 27/12. De lo anterior, nada pendiente: el
+`a-clubpay/cuenta-unica.md`: hecho; la página `/cuenta` está publicada. Falta que le den
+a NexoPOS la clave de identidad, desde el 15/01/2027. De lo anterior, nada pendiente: el
 botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
 13/10 y el QR de vinculación está publicado.
 
@@ -109,6 +110,9 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **Mis pedidos, validar correo o celular desde el checkout, pedidos sin pagar y clave de
+  repetición** (28/12). Probado contra un NexoPOS simulado, no contra el real. **Sin
+  desplegar.**
 - **Sesión de la libreta firmada** (27/12, DEC-017), y la cuenta del pedido sale de la
   sesión. **Desplegado el 27/12.** Quien tenía la libreta abierta entra de nuevo una vez
   desde ClubPay.

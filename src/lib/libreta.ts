@@ -24,6 +24,17 @@ import type { MerchantAccount, Store } from '@/lib/nexopos/types';
  * un navegador ajeno y nadie —ni NexoPOS, ni ClubPay, ni nosotros— puede cerrarla.
  * No hace falta cerrarla: alcanza con que deje de servir.
  */
+/**
+ * ¿La tienda pide entrar con ClubPay en **toda** compra, se pague como se pague? (DEC-018)
+ *
+ * Es un interruptor y no el comportamiento fijo porque depende de NexoPOS: hasta que
+ * tenga la clave de identidad de ClubPay, en un comercio sin ClubPay no se puede entrar,
+ * y pedirlo ahí sería dejar de vender. Se lee en cada pedido; no hace falta recompilar.
+ */
+export function pideLoginSiempre(): boolean {
+  return process.env.TIENDA_PIDE_LOGIN === 'on';
+}
+
 export interface Libreta {
   account: MerchantAccount | null;
   displayName: string | null;

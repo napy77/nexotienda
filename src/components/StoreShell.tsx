@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookMarked, MapPin, MessageCircle, Phone, ShoppingCart, Store as StoreIcon } from 'lucide-react';
+import { BookMarked, MapPin, MessageCircle, Phone, ReceiptText, ShoppingCart, Store as StoreIcon } from 'lucide-react';
 import type { Store } from '@/lib/nexopos/types';
 import { CartDrawer } from './CartDrawer';
 import { CartProvider, useCart } from './CartProvider';
@@ -54,7 +54,16 @@ function ShellBody({ store, children }: { store: Store; children: React.ReactNod
 
           <div className="ml-auto flex items-center gap-1">
             <Link
+              href={`/s/${store.slug}/pedidos`}
+              aria-label="Mis pedidos"
+              className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:bg-black/10"
+            >
+              <ReceiptText className="h-5 w-5" />
+              <span className="hidden sm:inline">Mis pedidos</span>
+            </Link>
+            <Link
               href={`/s/${store.slug}/libreta`}
+              aria-label="Mi libreta"
               className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:bg-black/10"
             >
               <BookMarked className="h-5 w-5" />

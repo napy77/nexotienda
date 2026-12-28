@@ -13,6 +13,7 @@ import {
   Moon,
   Plus,
   Trash2,
+  ShieldCheck,
   UserCheck,
 } from 'lucide-react';
 import { money } from '@/lib/format';
@@ -20,7 +21,13 @@ import { creditState } from '@/lib/credit';
 import { anotarComprados } from '@/lib/historial';
 import { openState, type OpenState } from '@/lib/horario';
 import { closedPolicy } from '@/lib/cerrado';
-import { pideIdentificarse, urlIdentificarse } from '@/lib/identidad';
+import {
+  pideIdentificarse,
+  urlIdentificarse,
+  urlValidar,
+  type Validacion,
+} from '@/lib/identidad';
+import { cerrarIntento, claveDelIntento } from '@/lib/intento';
 import type { MerchantAccount, PaymentMethod, Store } from '@/lib/nexopos/types';
 import { placeOrderAction } from '@/app/actions';
 import { useCart } from './CartProvider';
@@ -97,10 +104,13 @@ function leerBorrador(key: string): Borrador | null {
 export function Checkout({
   store,
   account,
+  pideLogin,
   clubpayWeb,
 }: {
   store: Store;
   account: MerchantAccount | null;
+  /** Se entra con ClubPay en toda compra, se pague como se pague (DEC-018). */
+  pideLogin: boolean;
   /** La web de ClubPay, para mandar a identificarse. Ver `lib/identidad.ts`. */
   clubpayWeb: string;
 }) {
@@ -115,8 +125,13 @@ export function Checkout({
   // Opcional. NexoPOS lo guarda para mandar el ticket y los avisos del pedido.
   const [email, setEmail] = useState(account?.email ?? '');
   // NexoPOS contestó que este pedido necesita una cuenta. La vidriera puede estar
-  // vieja y no haberlo dicho: el rechazo manda.
-  const [pideEntrar, setPideEntrar] = useState(false);
+  // vieja y no haberlo dicho: el rechazo manda. Se guarda con qué forma de pago lo
+  // pidió: que haga falta para pagar en mano no quiere decir que haga falta siempre.
+  const [pideEntrar, setPideEntrar] = useState<PaymentMethod | null>(null);
+  // La salida de un rechazo: validar el correo o el celular, o ver el pedido que ya
+  // había entrado.
+  const [validar, setValidar] = useState<{ paso: Validacion; oferta: string } | null>(null);
+  const [yaEntro, setYaEntro] = useState<string | null>(null);
   const borradorKey = `nexotienda:borrador:${store.slug}`;
   // Dos cosas distintas y no se muestran igual: `error` es algo que el comprador
   // puede arreglar acá mismo —falta la dirección, falta el teléfono— y `falla` es
@@ -180,11 +195,14 @@ export function Checkout({
   */
   const hayQueEntrar =
     !account &&
-    payment === 'efectivo_entrega' &&
-    (pideEntrar || pideIdentificarse(store.orderRules, slot?.kind ?? 'retiro'));
+    (pideLogin ||
+      pideEntrar === payment ||
+      (payment === 'efectivo_entrega' &&
+        pideIdentificarse(store.orderRules, slot?.kind ?? 'retiro')));
   const tomaMercadoPago = methods.includes('online');
 
-  function irAIdentificarse() {
+  /** Se va a ClubPay y vuelve a esta misma pantalla, con todo como lo dejó. */
+  function irAClubPay(url: (volver: string) => string) {
     try {
       const b: Borrador = { slotId, payment, address, name, phone, email, t: Date.now() };
       window.localStorage.setItem(borradorKey, JSON.stringify(b));
@@ -194,7 +212,16 @@ export function Checkout({
     }
     // La URL completa de esta pantalla. ClubPay la reduce al camino y la devuelve.
     const volver = `${window.location.origin}${window.location.pathname}`;
-    window.location.assign(urlIdentificarse(clubpayWeb, volver));
+    window.location.assign(url(volver));
+  }
+
+  const irAIdentificarse = () => irAClubPay((volver) => urlIdentificarse(clubpayWeb, volver));
+
+  function elegirPago(m: PaymentMethod) {
+    setPayment(m);
+    // Lo que decía el rechazo era de la forma de pago anterior.
+    setError(null);
+    setValidar(null);
   }
 
   if (cart.ready && cart.lines.length === 0) {
@@ -214,6 +241,8 @@ export function Checkout({
   function submit(yaConfirmo = false) {
     setError(null);
     setFalla(null);
+    setValidar(null);
+    setYaEntro(null);
     // Pasa por acá aunque el botón esté deshabilitado: el carrito puede haber
     // cambiado, o el comercio haber cerrado, entre que se pintó la pantalla y el clic.
     if (cierre.kind === 'bloqueado') return;
@@ -248,7 +277,7 @@ export function Checkout({
     }
     setConfirmando(false);
     start(async () => {
-      const res = await placeOrderAction(store.slug, {
+      const mandar = () => placeOrderAction(store.slug, {
         storeId: store.id,
         lines: cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
         slotId,
@@ -261,9 +290,27 @@ export function Checkout({
         // Lo que esta pantalla le mostró recién. No es para cobrar —eso lo calcula
         // NexoPOS— sino para que pueda avisar si no coincide.
         expectedTotalCents: totalCents,
+        idempotencyKey: claveDelIntento(store.slug),
       });
+      let res: Awaited<ReturnType<typeof placeOrderAction>>;
+      try {
+        res = await mandar();
+      } catch {
+        // Se cortó la conexión: el pedido pudo haber entrado o no, y no se afirma
+        // ninguna de las dos (P5). Volver a apretar es seguro: va con la misma clave.
+        setError(
+          'Se cortó la conexión y no sabemos si tu pedido llegó. Probá de nuevo: si ya había entrado, no se repite.',
+        );
+        return;
+      }
       if (!res.ok) {
-        if (res.identificarse && !account) setPideEntrar(true);
+        if (res.identificarse) setPideEntrar(payment);
+        setValidar(res.validar ?? null);
+        if (res.yaEntro) {
+          setYaEntro(res.yaEntro);
+          // Ese intento terminó: lo próximo que mande es otro pedido.
+          cerrarIntento(store.slug);
+        }
         if (res.corregible) setError(res.error);
         else setFalla(res.error);
         return;
@@ -271,6 +318,7 @@ export function Checkout({
       // Antes de vaciarlo: lo que se llevó hoy es lo que va a querer la próxima vez.
       anotarComprados(store.slug, cart.lines.map((l) => l.product.id));
       cart.clear();
+      cerrarIntento(store.slug);
       try {
         window.localStorage.removeItem(borradorKey);
       } catch {}
@@ -471,7 +519,7 @@ export function Checkout({
                     type="radio"
                     name="pay"
                     checked={payment === m}
-                    onChange={() => setPayment(m)}
+                    onChange={() => elegirPago(m)}
                     className="mt-0.5"
                   />
                   <Icon className="mt-0.5 h-4 w-4 shrink-0 text-neutral-500" />
@@ -508,7 +556,7 @@ export function Checkout({
                   name="pay"
                   disabled={!credit.ok}
                   checked={payment === 'cuenta_corriente'}
-                  onChange={() => setPayment('cuenta_corriente')}
+                  onChange={() => elegirPago('cuenta_corriente')}
                   className="mt-0.5"
                 />
                 <BookMarked
@@ -556,14 +604,30 @@ export function Checkout({
             <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
               <div className="flex items-center gap-2">
                 <UserCheck className="h-4 w-4 shrink-0 text-blue-700" />
-                <p className="text-sm font-bold text-blue-950">Identificate con ClubPay</p>
+                <p className="text-sm font-bold text-blue-950">
+                  {pideLogin ? 'Entrá con tu cuenta de ClubPay' : 'Identificate con ClubPay'}
+                </p>
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-blue-950">
-                Para pagar {slot?.kind === 'reparto' ? 'al recibirlo' : 'al retirarlo'},{' '}
-                {store.name} pide que te identifiques. Se hace con tu email, en un minuto, y
-                volvés acá con el carrito como lo dejaste.
+                {pideLogin ? (
+                  <>
+                    Así {store.name} sabe de quién es el pedido. Si no tenés cuenta, la creás
+                    ahí mismo, sin instalar nada, y volvés acá con el carrito como lo dejaste.
+                  </>
+                ) : payment === 'efectivo_entrega' ? (
+                  <>
+                    Para pagar {slot?.kind === 'reparto' ? 'al recibirlo' : 'al retirarlo'},{' '}
+                    {store.name} pide que te identifiques. Se hace con tu email, en un minuto,
+                    y volvés acá con el carrito como lo dejaste.
+                  </>
+                ) : (
+                  <>
+                    Hace falta para hacer este pedido. Volvés acá con el carrito como lo
+                    dejaste.
+                  </>
+                )}
               </p>
-              {tomaMercadoPago && (
+              {tomaMercadoPago && !pideLogin && payment === 'efectivo_entrega' && (
                 <p className="mt-1.5 text-sm text-blue-950">
                   Si preferís no hacerlo, podés pagar con Mercado Pago.
                 </p>
@@ -602,6 +666,36 @@ export function Checkout({
 
           {/* Algo que falta completar: se dice y ya, el botón está justo abajo. */}
           {error && <p className="mt-3 text-sm font-medium text-red-700">{error}</p>}
+
+          {/*
+            El comercio acepta este pedido de alguien con un dato más validado. Es una
+            oferta y no un trámite: sacar productos sigue siendo una salida.
+          */}
+          {validar && (
+            <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+              <p className="text-sm leading-relaxed text-blue-950">
+                {validar.oferta} Se hace en tu cuenta de ClubPay y volvés acá.
+              </p>
+              <button
+                onClick={() =>
+                  irAClubPay((volver) => urlValidar(clubpayWeb, validar.paso, volver))
+                }
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blue-800"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Validar mi {validar.paso}
+              </button>
+            </div>
+          )}
+
+          {yaEntro && (
+            <Link
+              href={`/s/${store.slug}/pedido/${encodeURIComponent(yaEntro)}`}
+              className="mt-2 inline-block text-sm font-semibold text-blue-700 hover:underline"
+            >
+              Ver el pedido {yaEntro}
+            </Link>
+          )}
 
           {/*
             El pedido no salió. El carrito ya está armado y el nombre escrito:
@@ -669,7 +763,9 @@ export function Checkout({
               : cierre.kind === 'bloqueado'
                 ? 'Comercio cerrado'
                 : hayQueEntrar
-                  ? 'Identificarme con ClubPay'
+                  ? pideLogin
+                    ? 'Entrar con ClubPay'
+                    : 'Identificarme con ClubPay'
                   : cierre.kind === 'confirmar'
                   ? 'Dejar el pedido encargado'
                   : 'Hacer el pedido'}

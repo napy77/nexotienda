@@ -42,7 +42,13 @@ export default async function PedidoPage({
   const elaborated = products.some((p) => p?.origin === 'propio');
 
   const STEPS = statusSteps({ slotKind: order.slotKind, lines: order.lines, elaborated });
-  const currentIndex = STEPS.findIndex((s) => s.key === order.status);
+  // Mercado Pago sin pagar: NexoPOS no se lo muestra al comercio hasta que se pague.
+  // Decir "el comercio recibió tu pedido" sería falso, así que ningún paso está hecho.
+  const sinPagar =
+    order.paymentMethod === 'online' &&
+    order.status === 'recibido' &&
+    (order.paymentStatus === 'pendiente' || order.paymentStatus === 'rechazado');
+  const currentIndex = sinPagar ? -1 : STEPS.findIndex((s) => s.key === order.status);
   const cancelado = order.status === 'cancelado';
 
   // La misma huella que devuelve `orderPulseAction`. Si el servidor devuelve otra,
@@ -59,14 +65,23 @@ export default async function PedidoPage({
     <StoreShell store={store}>
       <div className="mx-auto max-w-2xl">
         {cancelado ? (
-          <OrderCancelled order={order} store={store} />
+          <>
+            <OrderCancelled order={order} store={store} />
+            {/*
+              Uno cerrado por falta de pago puede reabrirse: si el pago entra después,
+              vuelve a `recibido`. La pantalla lo tiene que ver sin recargar.
+            */}
+            {order.cancelledBy === 'vencimiento' && (
+              <OrderLive code={order.code} pulse={pulse} terminal={false} />
+            )}
+          </>
         ) : (
         <div className="rounded-xl border border-neutral-200 bg-white p-6">
           <p className="text-xs font-bold tracking-widest text-neutral-400 uppercase">
             Pedido {order.code}
           </p>
           <h1 className="mt-1 text-2xl font-black tracking-tight text-neutral-900">
-            {STEPS[Math.max(0, currentIndex)]?.label ?? 'Tu pedido'}
+            {sinPagar ? 'Falta el pago' : (STEPS[Math.max(0, currentIndex)]?.label ?? 'Tu pedido')}
           </h1>
           {/*
             Pedido "a revisar" (CR-0003): el comercio lo mira con más cuidado antes de
@@ -74,7 +89,11 @@ export default async function PedidoPage({
             "cuenta nueva con monto alto" le dice a alguien que desconfían de él, y
             "ClubPay no contestó" es un problema nuestro. Se dice lo que va a pasar.
           */}
-          {order.status === 'recibido' && order.review ? (
+          {sinPagar ? (
+            <p className="mt-2 text-sm text-neutral-600">
+              {store.name} lo recibe apenas se acredite.
+            </p>
+          ) : order.status === 'recibido' && order.review ? (
             <p className="mt-2 text-sm text-neutral-600">
               {store.name} va a confirmar tu pedido antes de prepararlo. Cuando lo acepte
               te dice para cuándo lo tiene.
@@ -176,7 +195,10 @@ export default async function PedidoPage({
                   antes, `reembolsado` hacía `undefined.tone` y la pantalla del pedido
                   —la que el comprador tiene abierta— se rompía entera.
                 */}
-                {order.paymentStatus !== 'no_aplica' && PAYMENT_STATE[order.paymentStatus] && (
+                {order.paymentStatus !== 'no_aplica' &&
+                  // "Falta pagarlo" en uno cancelado invita a pagar algo que ya no está.
+                  !(cancelado && order.paymentStatus === 'pendiente') &&
+                  PAYMENT_STATE[order.paymentStatus] && (
                   <span
                     className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                       PAYMENT_STATE[order.paymentStatus].tone

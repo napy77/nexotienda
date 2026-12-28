@@ -14,6 +14,7 @@ desechable: se puede borrar el servidor entero y no se pierde nada.
 | Qué | Dónde | Vida | Alcance |
 |---|---|---|---|
 | Carrito | `localStorage` del navegador | Hasta que se compre o se borre | Por comercio (`slug`) |
+| Clave del intento de compra | `localStorage` (`nexotienda:intento:<slug>`) | Hasta que el pedido entra, o 1 hora | Por comercio |
 | Historial de compras local | `localStorage` (`nexotienda:comprados:<slug>`) | Últimos 24 productos | Por comercio |
 | Sesión de libreta | Cookie `httpOnly` **firmada** `nt_lib_<slug>` | 30 días | **Por comercio** |
 | Pedido de emparejamiento | Cookie `httpOnly` `nt_par_<slug>` | 5 minutos | Por comercio |

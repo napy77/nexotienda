@@ -1,5 +1,8 @@
 import { BookOpenCheck, TriangleAlert } from 'lucide-react';
 import type { Store } from '@/lib/nexopos/types';
+import { EntrarConClubPay } from './EntrarConClubPay';
+
+const clubpayWeb = () => process.env.CLUBPAY_WEB_URL || 'https://www.clubpay.com.ar';
 
 /**
  * La franja que dice de quién es la libreta abierta.
@@ -39,25 +42,30 @@ export function LibretaBar({
 }) {
   if (caduca) {
     return (
-      <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
         <TriangleAlert className="h-4 w-4 shrink-0 text-amber-700" />
         <p className="text-sm text-amber-900">
-          <span className="font-bold">Tu libreta se cerró acá.</span> Volvé a entrar
-          desde ClubPay, en Mis comercios → {store.name}. Si no te deja, hablá con el
-          comercio.
+          <span className="font-bold">Tu sesión se cerró acá.</span> Volvé a entrar con tu
+          cuenta de ClubPay. Si no te deja, hablá con {store.name}.
         </p>
+        <span className="ml-auto shrink-0">
+          <EntrarConClubPay clubpayWeb={clubpayWeb()} />
+        </span>
       </div>
     );
   }
 
   if (vencio) {
     return (
-      <div className="mb-4 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
         <TriangleAlert className="h-4 w-4 shrink-0 text-amber-700" />
         <p className="text-sm text-amber-900">
-          <span className="font-bold">No pudimos abrir tu libreta.</span> El enlace dura
-          dos minutos. Volvé a entrar desde ClubPay, en Mis comercios → {store.name}.
+          <span className="font-bold">No pudimos abrir tu sesión.</span> El enlace dura dos
+          minutos. Probá entrar de nuevo.
         </p>
+        <span className="ml-auto shrink-0">
+          <EntrarConClubPay clubpayWeb={clubpayWeb()} />
+        </span>
       </div>
     );
   }

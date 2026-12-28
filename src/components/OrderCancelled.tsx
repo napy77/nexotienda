@@ -16,6 +16,10 @@ import { ContactButton } from './StoreShell';
  */
 export function OrderCancelled({ order, store }: { order: Order; store: Store }) {
   const porVencimiento = order.cancelledBy === 'vencimiento';
+  // El único vencimiento que existe hoy: Mercado Pago sin pagar. El comercio nunca lo
+  // vio, y `cancelReason` lo escribió el sistema: no se muestra como mensaje suyo.
+  const sinPagar =
+    porVencimiento && order.paymentMethod === 'online' && order.paymentStatus !== 'pagado';
 
   return (
     <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
@@ -24,7 +28,12 @@ export function OrderCancelled({ order, store }: { order: Order; store: Store })
         Pedido {order.code} · cancelado
       </p>
 
-      {order.cancelReason ? (
+      {sinPagar ? (
+        <p className="mt-3 text-base text-neutral-900">
+          Lo cerramos porque no vimos el pago a tiempo. {store.name} no llegó a recibirlo. Si
+          pagaste recién, puede tardar un poco: cuando se acredite, el pedido se reabre solo.
+        </p>
+      ) : order.cancelReason && !porVencimiento ? (
         <>
           <p className="mt-3 text-sm text-amber-900">{store.name} te dejó este mensaje:</p>
           <blockquote className="mt-2 border-l-4 border-amber-400 pl-4 text-lg leading-snug font-semibold text-neutral-900">

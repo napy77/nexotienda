@@ -107,8 +107,8 @@ export function PagoOnline({
       return (
         <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            Todavía no vemos el pago. El pedido ya le llegó al comercio: podés pagarlo
-            ahora con Mercado Pago o arreglarlo con ellos.
+            Todavía no vemos el pago, y el comercio recibe el pedido recién cuando está
+            pago. Si no se paga en dos horas, se cierra solo.
           </p>
           {error && <p className="mt-2 text-sm text-red-800">{error}</p>}
           {boton('Pagar con Mercado Pago', CreditCard)}

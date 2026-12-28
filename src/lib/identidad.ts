@@ -46,6 +46,32 @@ export function urlIdentificarse(clubpayWeb: string, volver: string): string {
   return u.toString();
 }
 
+export type Validacion = 'correo' | 'celular';
+
+/**
+ * Qué tiene que validar la persona para llegar al nivel que pide el rechazo.
+ *
+ * El 3 es el DNI con foto y cara, que ClubPay todavía no tiene: ofrecerlo sería mandar
+ * a alguien a una puerta cerrada. Un nivel que no conocemos, tampoco.
+ */
+export function validacionPara(requiredLevel: number | null): Validacion | null {
+  if (requiredLevel === 1) return 'correo';
+  if (requiredLevel === 2) return 'celular';
+  return null;
+}
+
+/**
+ * La página de ClubPay donde se valida el correo o el celular. Vuelve a esta pantalla
+ * **sin token**: la sesión de acá sigue abierta y el nivel lo pregunta NexoPOS cuando
+ * llega el pedido.
+ */
+export function urlValidar(clubpayWeb: string, paso: Validacion, volver: string): string {
+  const u = new URL('/cuenta', clubpayWeb);
+  u.searchParams.set('paso', paso);
+  u.searchParams.set('volver', volver);
+  return u.toString();
+}
+
 /**
  * El `volver` que trae ClubPay de regreso, validado.
  *
