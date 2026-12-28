@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BookMarked, MapPin, MessageCircle, Phone, ReceiptText, ShoppingCart, Store as StoreIcon } from 'lucide-react';
+import { contactoDe } from '@compartido/contacto';
 import type { Store } from '@/lib/nexopos/types';
 import { CartDrawer } from './CartDrawer';
 import { CartProvider, useCart } from './CartProvider';
@@ -100,9 +101,9 @@ export function ContactButton({
   store: Pick<Store, 'name' | 'phone' | 'whatsapp'>;
   className?: string;
 }) {
-  const wa = store.whatsapp?.replace(/\D/g, '');
-  if (!wa && !store.phone) return null;
-  const href = wa ? `https://wa.me/54${wa}` : `tel:${store.phone}`;
+  const contacto = contactoDe(store);
+  if (!contacto) return null;
+  const { href, esWhatsapp: wa } = contacto;
   return (
     <a
       href={href}

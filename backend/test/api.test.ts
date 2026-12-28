@@ -11,9 +11,13 @@ const store = (id: string, slug: string, publicada: boolean) => ({
   id, slug, name: slug, category: null, town: 'Morrison', townSlug: 'morrison', address: null,
   isOpenNow: true, verified: true, storefrontPublished: publicada, allowsCredit: true,
   acceptsMercadoPago: true, hours: [{ dia: 1, desde: '08:00', hasta: '12:00' }],
-  slots: [], orderRules: { enabled: 'si' },
+  slots: [], orderRules: { enabled: 'si' }, logoUrl: FOTO,
 });
 const prod = (id: string) => ({ id, storeId: '1', name: `P${id}`, priceCents: 100, imageUrl: `/${id}.jpg` });
+
+const FOTO = `data:image/png;base64,${Buffer.from('foto').toString('base64')}`;
+const SVG = 'data:image/svg+xml;base64,PHN2Zy8+';
+const conFoto = (id: string) => ({ ...prod(id), imageUrl: FOTO, images: [FOTO, 'https://x/2.jpg', SVG] });
 
 let pedidas: string[] = [];
 let caido = false;
@@ -32,12 +36,19 @@ const nexopos = http.createServer((req, res) => {
     '/v1/hosts/viejo': { kind: 'moved', slug: 'jure' },
     '/v1/stores/jure': jure,
     '/v1/stores/oculta': store('2', 'oculta', false),
+    '/v1/towns': [{ slug: 'morrison', name: 'Morrison', province: 'Córdoba', storeCount: 1 }],
     '/v1/towns/morrison/stores': [jure],
-    '/v1/towns/morrison/search': { hits: [], query: u.searchParams.get('q') },
+    '/v1/towns/morrison/search': {
+      hits: u.searchParams.has('ean') ? [{ product: conFoto('7'), store: { id: '1', slug: 'jure', name: 'jure' } }] : [],
+      query: u.searchParams.get('ean') ?? u.searchParams.get('q'),
+    },
     '/v1/stores/1/pasillos': [{ id: 'a', name: 'A', productCount: 2, children: [{ name: 'Hoja' }] }],
     '/v1/stores/1/campaigns': [{ id: 'c', name: 'C', productIds: ['6'] }],
     '/v1/stores/1/highlights': { bestSellers: ['5'], mostSearched: [] },
-    '/v1/stores/1/products': { items: [prod('5'), prod('6')], total: 2 },
+    '/v1/stores/1/products': u.searchParams.has('ean')
+      ? { items: [conFoto('7')], total: 1 }
+      : { items: [prod('5'), prod('6')], total: 2 },
+    '/v1/stores/1/products/7': conFoto('7'),
     '/v1/stores/2/products': { items: [prod('9')], total: 1 },
     '/v1/stores/1/products/5': prod('5'),
   };
@@ -68,7 +79,7 @@ const afuera = (path: string, desde = `10.1.0.${++ip}`) =>
   fetch(base + path, { headers: { 'X-Real-IP': desde } });
 
 test('la web lee lo mismo por los dos caminos', async () => {
-  const web = clienteApi(base);
+  const web = clienteApi(base, { desdeElServidor: true });
   const viajado = (x: unknown) => JSON.parse(JSON.stringify(x ?? null));
   for (const leer of [
     (c: typeof directo) => c.resolveHost('jure'),
@@ -76,7 +87,11 @@ test('la web lee lo mismo por los dos caminos', async () => {
     (c: typeof directo) => c.resolveHost('nadie'),
     (c: typeof directo) => c.getStore('jure'),
     (c: typeof directo) => c.getStore('nadie'),
+    (c: typeof directo) => c.listTowns(),
     (c: typeof directo) => c.listTownStores('morrison'),
+    (c: typeof directo) => c.searchTownByEan('morrison', '7790000000102'),
+    (c: typeof directo) => c.listProducts('1', { ean: '7790000000102' }),
+    (c: typeof directo) => c.getProduct('1', '7'),
     (c: typeof directo) => c.searchTown('morrison', 'yerba & té'),
     (c: typeof directo) => c.listPasillos('1'),
     (c: typeof directo) => c.listCampaigns('1'),
@@ -133,5 +148,39 @@ test('con NexoPOS caído avisa con code y no cuenta por qué', async () => {
     await assert.rejects(clienteApi(base).getStore('jure'), { status: 502 });
   } finally {
     caido = false;
+  }
+});
+
+test('a la app las fotos le llegan por enlace, y el enlace trae la foto', async () => {
+  const leer = async (p: string) => (await afuera(p)).json();
+  const [enPueblo] = await leer('/v1/towns/morrison/stores');
+  const ficha = await leer('/v1/stores/jure/products/7');
+  const { items } = await leer('/v1/stores/jure/products?ean=7790000000102');
+  const { hits } = await leer('/v1/towns/morrison/search?ean=7790000000102');
+
+  assert.match(enPueblo.logoUrl, /^https:\/\/api\.nexotienda\.app\/v1\/stores\/jure\/logo\?v=/);
+  assert.equal(ficha.imageUrl, ficha.images[0]);
+  assert.equal(ficha.images[1], 'https://x/2.jpg');
+  assert.deepEqual(items[0].images, ficha.images);
+  assert.deepEqual(hits[0].product.images, ficha.images);
+  for (const x of [enPueblo, ficha, items, hits]) assert.ok(!JSON.stringify(x).includes('data:'));
+
+  for (const url of [enPueblo.logoUrl, ficha.images[0]]) {
+    const r = await afuera(url.replace('https://api.nexotienda.app', ''));
+    assert.equal(r.headers.get('content-type'), 'image/png');
+    assert.match(r.headers.get('cache-control')!, /immutable/);
+    assert.equal(await r.text(), 'foto');
+  }
+  // Un SVG puede llevar código: no se sirve. Y una huella vieja no se guarda para siempre.
+  assert.equal((await afuera('/v1/stores/jure/products/7/images/2')).status, 404);
+  assert.match((await afuera('/v1/stores/jure/logo?v=x')).headers.get('cache-control')!, /max-age=300/);
+  assert.equal((await afuera('/v1/stores/jure/banner')).status, 404);
+});
+
+test('un código de barras mal leído no devuelve la góndola entera', async () => {
+  for (const p of ['/v1/stores/jure/products?ean=', '/v1/stores/jure/products?ean=ABC', '/v1/towns/morrison/search?ean=1%20OR%201']) {
+    const r = await afuera(p);
+    assert.equal(r.status, 400, p);
+    assert.equal((await r.json()).code, 'codigo_invalido');
   }
 });

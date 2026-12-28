@@ -2,12 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Product } from '@/lib/nexopos/types';
-import { maxQuantity } from './Availability';
-
-export interface CartLine {
-  product: Product;
-  quantity: number;
-}
+import {
+  cambiarCantidad,
+  cantidadDe,
+  enElTope,
+  subtotalCents,
+  unidades,
+  type CartLine,
+} from '@compartido/carrito';
 
 interface CartApi {
   lines: CartLine[];
@@ -53,33 +55,19 @@ export function CartProvider({ slug, children }: { slug: string; children: React
     }
   }, [key, lines, ready]);
 
-  const add = useCallback((product: Product) => {
-    const max = maxQuantity(product.availability);
-    setLines((prev) => {
-      const found = prev.find((l) => l.product.id === product.id);
-      if (found) {
-        // No se puede pedir más de lo que hay: si el POS dice 3, el tope es 3.
-        if (max !== null && found.quantity >= max) return prev;
-        return prev.map((l) =>
-          l.product.id === product.id ? { ...l, quantity: l.quantity + 1 } : l,
-        );
-      }
-      if (max !== null && max < 1) return prev;
-      return [...prev, { product, quantity: 1 }];
-    });
-  }, []);
+  const add = useCallback(
+    (product: Product) => setLines((prev) => cambiarCantidad(prev, product, 1)),
+    [],
+  );
 
-  const bump = useCallback((productId: string, delta: number) => {
-    setLines((prev) =>
-      prev.flatMap((l) => {
-        if (l.product.id !== productId) return [l];
-        const max = maxQuantity(l.product.availability);
-        let q = l.quantity + delta;
-        if (max !== null) q = Math.min(q, max);
-        return q > 0 ? [{ ...l, quantity: q }] : [];
+  const bump = useCallback(
+    (productId: string, delta: number) =>
+      setLines((prev) => {
+        const linea = prev.find((l) => l.product.id === productId);
+        return linea ? cambiarCantidad(prev, linea.product, delta) : prev;
       }),
-    );
-  }, []);
+    [],
+  );
 
   const remove = useCallback(
     (productId: string) => setLines((prev) => prev.filter((l) => l.product.id !== productId)),
@@ -92,14 +80,10 @@ export function CartProvider({ slug, children }: { slug: string; children: React
     () => ({
       lines,
       ready,
-      count: lines.reduce((a, l) => a + l.quantity, 0),
-      subtotalCents: lines.reduce((a, l) => a + l.product.priceCents * l.quantity, 0),
-      quantityOf: (id) => lines.find((l) => l.product.id === id)?.quantity ?? 0,
-      atMax: (product) => {
-        const max = maxQuantity(product.availability);
-        if (max === null) return false;
-        return (lines.find((l) => l.product.id === product.id)?.quantity ?? 0) >= max;
-      },
+      count: unidades(lines),
+      subtotalCents: subtotalCents(lines),
+      quantityOf: (id) => cantidadDe(lines, id),
+      atMax: (product) => enElTope(lines, product),
       add,
       bump,
       remove,

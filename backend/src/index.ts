@@ -1,7 +1,7 @@
 import { catalogoDeNexoPos } from '../../compartido/nexopos/catalogo';
 import { crearApi } from './api';
 
-const { NEXOPOS_API_URL, NEXOPOS_KEY_CATALOGO, API_PORT, APP_VERSION_MINIMA } = process.env;
+const { NEXOPOS_API_URL, NEXOPOS_KEY_CATALOGO, API_PORT, API_PUBLICA, APP_VERSION_MINIMA } = process.env;
 
 if (!NEXOPOS_API_URL || !NEXOPOS_KEY_CATALOGO) {
   console.error('[nexotienda-api] Faltan NEXOPOS_API_URL o NEXOPOS_KEY_CATALOGO en /opt/nexotienda/.env');
@@ -10,7 +10,7 @@ if (!NEXOPOS_API_URL || !NEXOPOS_KEY_CATALOGO) {
 
 const app = crearApi(
   catalogoDeNexoPos({ base: NEXOPOS_API_URL, clave: NEXOPOS_KEY_CATALOGO, esperaMs: 10_000 }),
-  { appMinima: APP_VERSION_MINIMA },
+  { appMinima: APP_VERSION_MINIMA, publica: API_PUBLICA },
 );
 
 const puerto = Number(API_PORT) || 3101;

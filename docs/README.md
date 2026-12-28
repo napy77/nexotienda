@@ -13,6 +13,7 @@ que hay que actualizar cuando algo cambia.
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Estructura, rutas, flujos, autenticación |
 | [`API_CONTRACTS.md`](API_CONTRACTS.md) | Antes de tocar `compartido/nexopos/types.ts` |
 | [`API_PROPIA.md`](API_PROPIA.md) | Antes de tocar `backend/` o el cliente de la API |
+| [`PARIDAD.md`](PARIDAD.md) | Antes de tocar la app: qué hace la web y qué hace cada teléfono |
 | [`INTEGRATIONS.md`](INTEGRATIONS.md) | Quién manda qué a quién |
 | [`DATABASE.md`](DATABASE.md) | Ids compartidos y de quién es cada dato |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Servidores, variables, TLS, rollback |

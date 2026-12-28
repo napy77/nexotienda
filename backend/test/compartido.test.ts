@@ -1,0 +1,43 @@
+/** Las reglas que comparten la web y la app. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cambiarCantidad, enElTope, subtotalCents, type CartLine } from '../../compartido/carrito';
+import { openState } from '../../compartido/horario';
+import type { Availability, Product, Store } from '../../compartido/nexopos/types';
+
+test('el horario es el argentino, corra donde corra', () => {
+  const store = {
+    isOpenNow: false,
+    schedule: [1, 2, 3, 4, 5, 6].flatMap((day) => [
+      { day, from: '08:30', to: '13:00' },
+      { day, from: '17:00', to: '21:30' },
+    ]),
+  } as unknown as Store;
+  const a = (hora: string) => openState(store, new Date(`${hora}-03:00`));
+
+  // Lunes 28/12/2026.
+  assert.deepEqual(a('2026-12-28T07:00:00'), { kind: 'cerrado', abreLabel: 'Abre hoy a las 08:30', abreEn: 'en 2 horas' });
+  assert.deepEqual(a('2026-12-28T14:00:00'), { kind: 'cerrado', abreLabel: 'Abre hoy a las 17:00', abreEn: 'en 3 horas' });
+  // Las 22 de acá ya son el martes en UTC.
+  assert.deepEqual(a('2026-12-28T22:00:00'), { kind: 'cerrado', abreLabel: 'Abre mañana a las 08:30', abreEn: 'en 11 horas' });
+  assert.deepEqual(a('2027-01-02T22:00:00'), { kind: 'cerrado', abreLabel: 'Abre el lunes a las 08:30', abreEn: 'en 1 día' });
+});
+
+test('del carrito no se puede pedir más de lo que hay', () => {
+  const de = (id: string, availability: Availability) => ({ id, priceCents: 1000, availability }) as Product;
+  const tres = de('a', { policy: 'stock', onHand: 3 });
+  const sinDato = de('b', { policy: 'unknown' });
+  let lines: CartLine[] = [];
+  for (let i = 0; i < 5; i++) lines = cambiarCantidad(lines, tres, 1);
+  assert.equal(lines[0].quantity, 3);
+  assert.ok(enElTope(lines, tres));
+
+  // Sin dato no hay tope: uno inventado sería peor que ninguno (P6).
+  for (let i = 0; i < 30; i++) lines = cambiarCantidad(lines, sinDato, 1);
+  assert.equal(lines[1].quantity, 30);
+  assert.equal(subtotalCents(lines), 33_000);
+
+  assert.equal(cambiarCantidad([], de('c', { policy: 'stock', onHand: 0 }), 1).length, 0);
+  for (let i = 0; i < 3; i++) lines = cambiarCantidad(lines, tres, -1);
+  assert.deepEqual(lines.map((l) => l.product.id), ['b']);
+});

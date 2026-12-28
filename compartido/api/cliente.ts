@@ -13,6 +13,7 @@ import type {
   Product,
   ProductPage,
   Store,
+  Town,
   TownSearchResult,
 } from '../nexopos/types';
 
@@ -27,15 +28,19 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Los comercios se nombran por su slug. La web ya tiene el id y se ahorra una consulta
- * mandando `id:<id>`, que la API solo acepta desde su propio servidor. Los dos puntos no
- * pueden estar en un slug, así que no se confunden.
- */
-const porId = (storeId: string) => `/v1/stores/${encodeURIComponent(`id:${storeId}`)}`;
 const e = encodeURIComponent;
 
-export function clienteApi(base: string): CatalogoPort {
+/**
+ * **Desde afuera los comercios se nombran por su slug**: donde el contrato dice `storeId`,
+ * la app pasa el slug.
+ *
+ * La web, que corre en el mismo servidor, usa `desdeElServidor`: ya tiene el id y se ahorra
+ * una consulta mandando `id:<id>`, que la API solo acepta de ahí. Los dos puntos no pueden
+ * estar en un slug, así que no se confunden.
+ */
+export function clienteApi(base: string, { desdeElServidor = false } = {}): CatalogoPort {
+  const comercio = (cual: string) => `/v1/stores/${e(desdeElServidor ? `id:${cual}` : cual)}`;
+
   async function pedir<T>(path: string): Promise<T | null> {
     let res: Response;
     try {
@@ -67,28 +72,32 @@ export function clienteApi(base: string): CatalogoPort {
     resolveHost: (sub) => pedir(`/v1/hosts/${e(sub)}`),
     getStore: (slug) => pedir<Store>(`/v1/stores/${e(slug)}`),
     listTownStores: (townSlug) => exigir<Store[]>(`/v1/towns/${e(townSlug)}/stores`),
+    listTowns: () => exigir<Town[]>('/v1/towns'),
+    searchTownByEan: (townSlug, ean) =>
+      exigir<TownSearchResult>(`/v1/towns/${e(townSlug)}/search?ean=${e(ean)}`),
     searchTown: (townSlug, q) =>
       exigir<TownSearchResult>(`/v1/towns/${e(townSlug)}/search?q=${e(q)}`),
 
-    listPasillos: (storeId) => exigir<Pasillo[]>(`${porId(storeId)}/pasillos`),
+    listPasillos: (storeId) => exigir<Pasillo[]>(`${comercio(storeId)}/pasillos`),
     listProducts(storeId, query = {}) {
       const qs = new URLSearchParams();
       if (query.pasillo) qs.set('pasillo', query.pasillo);
       if (query.sub) qs.set('sub', query.sub);
       if (query.q) qs.set('q', query.q);
+      if (query.ean) qs.set('ean', query.ean);
       if (query.limit) qs.set('limit', String(query.limit));
       if (query.offset) qs.set('offset', String(query.offset));
-      return exigir<ProductPage>(`${porId(storeId)}/products?${qs.toString()}`);
+      return exigir<ProductPage>(`${comercio(storeId)}/products?${qs.toString()}`);
     },
     async productsByIds(storeId, ids) {
       if (ids.length === 0) return [];
-      const r = await exigir<ProductPage>(`${porId(storeId)}/products?ids=${ids.map(e).join(',')}`);
+      const r = await exigir<ProductPage>(`${comercio(storeId)}/products?ids=${ids.map(e).join(',')}`);
       return r.items;
     },
     getProduct: (storeId, productId) =>
-      pedir<Product>(`${porId(storeId)}/products/${e(productId)}`),
-    listCampaigns: (storeId) => exigir<Campaign[]>(`${porId(storeId)}/campaigns`),
-    listHighlights: (storeId) => exigir<Highlights>(`${porId(storeId)}/highlights`),
-    getHome: (storeId) => exigir<Portada>(`${porId(storeId)}/home`),
+      pedir<Product>(`${comercio(storeId)}/products/${e(productId)}`),
+    listCampaigns: (storeId) => exigir<Campaign[]>(`${comercio(storeId)}/campaigns`),
+    listHighlights: (storeId) => exigir<Highlights>(`${comercio(storeId)}/highlights`),
+    getHome: (storeId) => exigir<Portada>(`${comercio(storeId)}/home`),
   };
 }

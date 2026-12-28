@@ -1,7 +1,7 @@
 # NexoTienda — instrucciones de sesión
 
-Tienda online del comerciante de pueblo. **Web pública, sin app propia**, una por
-comercio, en su propio subdominio.
+Tienda online del comerciante de pueblo. **Web pública**, una por comercio, en su propio
+subdominio, y **una app** para Android y iPhone que es la misma tienda (en construcción).
 
 ## Qué hace y qué no
 
@@ -26,9 +26,10 @@ Sin base de datos. Sin ORM. Estado propio: cookies `httpOnly` y `localStorage`.
 src/app/            rutas. Todo cuelga de /s/[sub]/ — el subdominio lo reescribe proxy.ts
 src/components/     UI
 src/lib/nexopos/    pedidos y cuentas (client.ts), datos de prueba (fixtures.ts) y de dónde se lee (index.ts)
-compartido/         lo que usan la web, la API y la app: tipos, catálogo de NexoPOS, portada, cliente de la API
+compartido/         lo que usan la web, la API y la app: tipos, catálogo de NexoPOS, portada, cliente de la API, horario, carrito, cerrado, árbol, formato
 backend/            la API propia, con su package.json. No importa nada de src/
-src/lib/*.ts        reglas: horario, cerrado, credit, libreta, session, slug, arbol
+mobile/             la app (Expo), con su package.json. Lee solo de nuestra API. No importa nada de src/
+src/lib/*.ts        reglas de la web: credit, libreta, session, slug. Las que usa la app están en compartido/
 deploy/             scripts de despliegue y diagnóstico
 docs/               documentación (ver abajo)
 contexto/           PDFs de negocio. NO analizar salvo pedido explícito
@@ -80,6 +81,7 @@ está resumido en `docs/DECISIONS.md`.
 | Cualquiera | `CLAUDE.md` + `docs/CURRENT_STATE.md` |
 | Tocar el contrato con NexoPOS | `docs/API_CONTRACTS.md`, `compartido/nexopos/types.ts` |
 | Tocar nuestra API | `docs/API_PROPIA.md` |
+| Tocar la app | `docs/PARIDAD.md`, `mobile/README.md` |
 | Integraciones, quién manda qué | `docs/INTEGRATIONS.md` |
 | Entender por qué algo es así | `docs/DECISIONS.md` |
 | Estructura, flujos, componentes | `docs/ARCHITECTURE.md` |
@@ -93,6 +95,7 @@ está resumido en `docs/DECISIONS.md`.
   `sudo bash /opt/nexotienda/deploy/deploy.sh`. Pushear no es desplegar.
 - **Verificar antes de afirmar.** `npm run lint` (es `tsc --noEmit`) y `npx next build`.
   Si se tocó `backend/` o `compartido/`, también `npm run lint` y `npm test` en `backend/`.
+  Si se tocó `mobile/` o `compartido/`, `npm run lint` en `mobile/`.
   Si algo se puede comprobar con un `curl` o levantando el server, se comprueba.
 - **Un archivo de `docs/a-*` tiene un solo destinatario** y se reenvía tal cual.
 - Al terminar una tarea que cambie el estado del sistema, actualizar

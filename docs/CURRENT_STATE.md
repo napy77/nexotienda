@@ -1,6 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-28** (contra la respuesta de NexoPOS sobre el login único)
+Última revisión: **2026-12-28** (etapa 2: la app)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 |---|---|
 | **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app`. Falta prender `NEXOTIENDA_API_URL` en la web (`DEPLOYMENT.md`). Sigue la etapa 2, la app |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app` y la web lee el catálogo de ahí (`NEXOTIENDA_API_URL`). **Etapa 2 construida, sin publicar**: `mobile/`, con pueblo, tiendas, góndolas, carrito y lector (`PARIDAD.md`). Necesita que se despliegue lo nuevo de la API. Sigue la etapa 3: login y pedidos. Falta el ícono definitivo y probar el lector en un iPhone de verdad |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
@@ -85,10 +85,6 @@ resincronizó el 23/9 (CR-0001).
 
 ## Problemas conocidos
 
-- **«Abre hoy a las…» puede salir mal en la portada.** `lib/horario.ts` usa la hora del
-  proceso, y `StoreHero` se calcula en el servidor, que según ClubPay corre en UTC. Con
-  un horario de 8:30 a 13 y de 17 a 21:30, a las 7 de la mañana dice «Abre hoy a las
-  17:00» (reproducido con `TZ=UTC` el 27/12). «Abierto ahora» está bien: lo manda NexoPOS.
 - **Una campaña cuyos productos están todos agotados desaparece sin aviso**, en un
   comercio con `showsOutOfStock: false`. El comportamiento es correcto; el problema es
   que el comerciante no se entera. Pedido a NexoPOS. Diagnóstico:
@@ -100,7 +96,8 @@ resincronizó el 23/9 (CR-0001).
 
 ## Deuda técnica
 
-- **La web no tiene tests.** Solo la API (`cd backend && npm test`). `npm run lint` es `tsc --noEmit`.
+- **La web y la app no tienen tests propios.** Los de `backend/` (`npm test`) cubren la API y parte
+  de `compartido/`. `npm run lint` es `tsc --noEmit`.
 - **`src/lib/nexopos/fixtures.data.ts`** es el volcado del prototipo de diseño. Se
   borra entero el día que no haga falta el modo sin API.
 - **La portada pide el catálogo a NexoPOS aunque solo muestre estanterías**: se pide
@@ -110,13 +107,18 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **La app, etapa 2** (28/12, DEC-020). Probada en los emuladores de Android y iPhone con los
+  datos reales de Morrison. La API suma los pueblos, la búsqueda por código de barras y las fotos
+  por enlace. Las reglas que comparten se mudaron a `compartido/`. **Sin desplegar.**
+- **«Abre hoy a las…» ya no sale mal en la web** (28/12): se calculaba con el reloj del
+  servidor, en UTC. Ahora, siempre en hora argentina. **Sin desplegar.**
 - **Next.js 16.5.3 y `/_next/image` apagado** (28/12). La 16.3.4 tenía fallas publicadas que
   nos alcanzaban: ejecución remota por el optimizador de imágenes, que estaba abierto y
-  aceptaba cualquier sitio sin que lo usáramos, y cuelgue por Server Actions. **Sin
-  desplegar.** El deploy corre `npm ci`, que avisa las vulnerabilidades: hay que leerlo.
+  aceptaba cualquier sitio sin que lo usáramos, y cuelgue por Server Actions. **Desplegado
+  el 28/12.** El deploy corre `npm ci`, que avisa las vulnerabilidades: hay que leerlo.
 - **API propia de lectura** (28/12, DEC-019). La tienda por los dos caminos da lo mismo en
   11 pantallas contra un NexoPOS simulado; también con los datos reales de Jure y
-  Morrison, en el servidor. **Desplegada el 28/12**; la web todavía no lee de ella.
+  Morrison, en el servidor. **Desplegada el 28/12, con la web leyendo de ella.**
 - **Mis pedidos, validar correo o celular desde el checkout, pedidos sin pagar y clave de
   repetición** (28/12). Probado contra un NexoPOS simulado. **Desplegado el
   28/12.**

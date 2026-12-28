@@ -2,7 +2,7 @@
 
 import { Minus, Plus } from 'lucide-react';
 import type { Product } from '@/lib/nexopos/types';
-import { isBuyable } from './Availability';
+import { isBuyable } from '@compartido/disponibilidad';
 import { useCart } from './CartProvider';
 
 export function AddToCart({ product }: { product: Product }) {

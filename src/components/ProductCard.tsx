@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { Barcode, Check, Minus, Plus, Sparkles } from 'lucide-react';
-import { money } from '@/lib/format';
+import { descuento, money } from '@/lib/format';
 import type { Product } from '@/lib/nexopos/types';
-import { AvailabilityNote, isBuyable } from './Availability';
+import { isBuyable } from '@compartido/disponibilidad';
+import { AvailabilityNote } from './Availability';
 import { useCart } from './CartProvider';
 
 export function ProductCard({
@@ -32,10 +33,7 @@ export function ProductCard({
   const qty = cart.quantityOf(product.id);
   const buyable = isBuyable(product.availability);
 
-  const discount =
-    product.listPriceCents && product.listPriceCents > product.priceCents
-      ? Math.round((1 - product.priceCents / product.listPriceCents) * 100)
-      : null;
+  const discount = descuento(product);
 
   const cinta = offer ? discount : null;
 

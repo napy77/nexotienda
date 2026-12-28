@@ -297,7 +297,7 @@ es el de la cuenta de Google, sin usar nada de Google); acá no hay pantallas de
 
 ## DEC-019 — La API propia lee, y la web puede no usarla
 
-**Fecha** 2026-12-28 · **Estado** construido, la web sin pasar · **Decidió** Germán (etapa 1 del ADR-0005)
+**Fecha** 2026-12-28 · **Estado** en producción, con la web leyendo de la API · **Decidió** Germán (etapa 1 del ADR-0005)
 
 **Decisión.** Un proceso aparte (`backend/`) expone el catálogo. La web elige con
 `NEXOTIENDA_API_URL` si lee de ahí o de NexoPOS directo. La traducción es una sola.
@@ -307,8 +307,27 @@ es el de la cuenta de Google, sin usar nada de Google); acá no hay pantallas de
   guardar.
 - La API es pública y NexoPOS no filtra por tienda publicada: lo filtra la nuestra.
 - La web no cambia sola de camino si la API falla. Taparía la falla; systemd la reinicia.
-- `compartido/` tiene solo lo que hoy usan dos. Las otras reglas (`horario`, `credit`…) se
-  mudan cuando la app las necesite.
+- `compartido/` tiene solo lo que hoy usan dos. Las que usa la app ya se mudaron (DEC-020);
+  `credit` y `libreta`, cuando las necesite.
+
+**Afecta** NexoTienda.
+
+## DEC-020 — La app comparte las reglas con la web, no las pantallas
+
+**Fecha** 2026-12-28 · **Estado** etapa 2 construida, sin publicar · **Decidió** Germán (alcance); NexoTienda (técnica)
+
+**Decisión.** La app (`mobile/`, Expo) es la misma tienda que la web: mismas reglas y mismos
+textos. Horario, disponibilidad, carrito, comercio cerrado, árbol, ventajas y formato están en
+`compartido/` y los usan las dos. Las pantallas se escriben aparte. Qué hay en cada lado:
+`PARIDAD.md`.
+
+**Consecuencias.**
+- **Expo 57 y no 56**, que era lo previsto: la 56 tiene una falla conocida de memoria en las
+  apps que traen Reanimated, y la navegación lo trae.
+- Tiene su propio `package.json`, como `backend/`. El deploy de la web no la toca.
+- Lee solo de `api.nexotienda.app` y no lleva ninguna clave.
+- El horario se calcula en hora argentina en todos lados. Se corrigió también en la web.
+- Buscar un código dentro de una tienda no ofrece otros comercios: el cliente está en esa.
 
 **Afecta** NexoTienda.
 

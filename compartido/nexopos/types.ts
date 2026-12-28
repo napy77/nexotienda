@@ -171,6 +171,8 @@ export interface ProductQuery {
   q?: string;
   limit?: number;
   offset?: number;
+  /** Código de barras exacto, el que leyó el teléfono. */
+  ean?: string;
 }
 
 export interface ProductPage {
@@ -232,6 +234,14 @@ export interface Region {
  * - **Aparecer** lo decide el comerciante, con un switch en NexoPOS. Un comercio
  *   puede repartir en dos pueblos y querer figurar solo en uno.
  */
+/** Un pueblo para elegir. `storeCount` son los comercios que se van a ver adentro. */
+export interface Town {
+  slug: string;
+  name: string;
+  province: string | null;
+  storeCount: number;
+}
+
 export interface StoreRegion {
   regionSlug: string;
   listedInTownPage: boolean;
@@ -837,10 +847,14 @@ export interface NexoPosPort {
    * y para desambiguar homónimos.
    */
   listRegions?(): Promise<Region[]>;
+  /** Los pueblos con al menos un comercio que aceptó aparecer. */
+  listTowns(): Promise<Town[]>;
   getRegion?(slug: string): Promise<Region | null>;
   /** Solo los que el comerciante habilitó a figurar (D13). */
   listTownStores(townSlug: string): Promise<Store[]>;
   searchTown(townSlug: string, query: string): Promise<TownSearchResult>;
+  /** Quién tiene este código de barras exacto. */
+  searchTownByEan(townSlug: string, ean: string): Promise<TownSearchResult>;
 
   // --- del comercio ---
   getStore(slug: string): Promise<Store | null>;
@@ -935,7 +949,9 @@ export type CatalogoPort = Pick<
   | 'resolveHost'
   | 'getStore'
   | 'listTownStores'
+  | 'listTowns'
   | 'searchTown'
+  | 'searchTownByEan'
   | 'listPasillos'
   | 'listProducts'
   | 'productsByIds'

@@ -24,6 +24,7 @@ import type {
   Product,
   ProductPage,
   Store,
+  Town,
   TownSearchResult,
 } from './types';
 
@@ -214,6 +215,13 @@ export function catalogoDeNexoPos(conexion: {
       return (ws ?? []).map(mapStore);
     },
 
+    listTowns: async () => (await catalogo<Town[]>('/v1/towns')) ?? [],
+
+    searchTownByEan: (townSlug, ean) =>
+      catalogo<TownSearchResult>(
+        `/v1/towns/${encodeURIComponent(townSlug)}/search?ean=${encodeURIComponent(ean)}`,
+      ),
+
     searchTown: (townSlug, query) =>
       catalogo<TownSearchResult>(`/v1/towns/${encodeURIComponent(townSlug)}/search?q=${encodeURIComponent(query)}`),
 
@@ -226,6 +234,7 @@ export function catalogoDeNexoPos(conexion: {
       if (query.pasillo) qs.set('pasillo', query.pasillo);
       if (query.sub) qs.set('sub', query.sub);
       if (query.q) qs.set('q', query.q);
+      if (query.ean) qs.set('ean', query.ean);
       qs.set('limit', String(Math.min(query.limit ?? 60, 200)));
       if (query.offset) qs.set('offset', String(query.offset));
 

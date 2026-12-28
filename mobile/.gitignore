@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+expo-env.d.ts
+dist/
+
+# Los arma `expo prebuild` a partir de app.json. No se editan a mano.
+/ios
+/android
+
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist

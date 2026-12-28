@@ -17,7 +17,7 @@ import type { NexoPosPort } from './types';
 function elegir(): NexoPosPort {
   if (!process.env.NEXOPOS_API_URL) return fixtures;
   const api = process.env.NEXOTIENDA_API_URL;
-  return api ? { ...client, ...clienteApi(api) } : client;
+  return api ? { ...client, ...clienteApi(api, { desdeElServidor: true }) } : client;
 }
 
 export const nexopos: NexoPosPort = elegir();

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { BadgeCheck, Search, Store as StoreIcon } from 'lucide-react';
 import { money } from '@/lib/format';
 import type { Store, TownSearchHit } from '@/lib/nexopos/types';
-import { availabilityLabel } from './Availability';
+import { availabilityLabel } from '@compartido/disponibilidad';
 import { openLabel, openState } from '@/lib/horario';
 import { searchTownAction } from '@/app/actions';
 

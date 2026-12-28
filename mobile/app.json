@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "NexoTienda",
+    "slug": "nexotienda",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "nexotienda",
+    "icon": "./assets/icono.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "app.nexotienda",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "es"
+      }
+    },
+    "android": {
+      "package": "app.nexotienda",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icono-frente.png",
+        "backgroundColor": "#ffe600"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icono-frente.png",
+          "imageWidth": 220,
+          "backgroundColor": "#ffe600"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "NexoTienda usa la cámara para leer el código de barras de un producto.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

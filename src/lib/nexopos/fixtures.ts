@@ -434,6 +434,8 @@ export const fixtures: NexoPosPort = {
       }
     }
 
+    if (query.ean) items = items.filter((p) => p.ean === query.ean);
+
     if (query.q) {
       const q = query.q.toLowerCase();
       items = items.filter(
@@ -522,6 +524,18 @@ export const fixtures: NexoPosPort = {
     return stores.filter((s) =>
       s.regions.some((r) => r.regionSlug === townSlug && r.listedInTownPage),
     );
+  },
+
+  async listTowns() {
+    return [{ slug: TOWN.slug, name: TOWN.name, province: REGION.province, storeCount: stores.length }];
+  },
+
+  async searchTownByEan(townSlug, ean) {
+    const r = await fixtures.searchTown(townSlug, ' ');
+    const hits = products
+      .filter((p) => townSlug === TOWN.slug && p.publishedInStore && p.ean === ean)
+      .map((p) => ({ product: p, store: stores.find((s) => s.id === p.storeId)! }));
+    return { ...r, query: ean, hits };
   },
 
   async searchTown(townSlug, query) {
