@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 | Qué | Qué falta |
 |---|---|
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Decidida. Diseño entregado en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`; **espera la aprobación de Germán. Nada construido** |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Decidida. Diseño entregado en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`; **decisiones de producto cerradas el 27/12. Nada construido** |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. **Se puede borrar** el reintento de transición de `client.createOrder` (400 sin `code`): NexoPOS ya acepta cuenta y contacto juntos |
@@ -71,9 +71,13 @@ pueblo de **Morrison**.
 7. Nivel del medio del árbol de góndolas.
 8. Interruptor manual abierto/cerrado, con la caja como fuente opcional.
 9. Marca de desvinculación (`linkedAt` ya llega; confirmar que se mueve al desvincular).
+10. **Login con clave de plataforma, niveles, lista de pedidos y lo que necesita la app**
+    (DEC-018): `a-nexopos/login-unico-y-app.md`, escrito el 27/12.
 
-**ClubPay**: nada pendiente de lo pedido. El botón «Ir a la tienda» funciona de punta a
-punta, el slug se lo manda NexoPOS desde el 13/10 y el QR de vinculación está publicado.
+**ClubPay**: el login único y el celular como nivel 2 (DEC-018), en
+`a-clubpay/cuenta-unica.md`, escrito el 27/12. De lo anterior, nada pendiente: el
+botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
+13/10 y el QR de vinculación está publicado.
 
 **Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
@@ -106,8 +110,8 @@ resincronizó el 23/9 (CR-0001).
 ## Cambios recientes
 
 - **Sesión de la libreta firmada** (27/12, DEC-017), y la cuenta del pedido sale de la
-  sesión. **Sin desplegar.** Al desplegar, quien tenga la libreta abierta entra de nuevo
-  una vez desde ClubPay.
+  sesión. **Desplegado el 27/12.** Quien tenía la libreta abierta entra de nuevo una vez
+  desde ClubPay.
 - **Teléfono y correo precargados con sesión; correo opcional en el carrito** (23/11).
   Salen de la ficha del cliente en NexoPOS, editables. El correo va en
   `contact.email`, para que NexoPOS pueda mandar el ticket y los avisos más adelante

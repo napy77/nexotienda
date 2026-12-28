@@ -1,7 +1,8 @@
 # Para NEXO-ECOSYSTEM — De NexoTienda
 
 **Tema:** propuesta de diseño de la API, el backend y la app (CR-0004, ADR-0005).
-**Fecha:** 2026-12-27 · **Estado:** propuesta, espera la aprobación de German. No se programó nada.
+**Fecha:** 2026-12-27 · **Estado:** decisiones de producto cerradas por German el
+27/12. No se programó nada.
 
 Responde a `PARA-NEXOTIENDA_de-NEXO-ECOSYSTEM_app-nexotienda.md`, punto por punto de su
 sección 9. Se contrastó con el código de NexoTienda (`d548869`), con el de NexoPOS
@@ -16,19 +17,29 @@ sección 9. Se contrastó con el código de NexoTienda (`d548869`), con el de Ne
   busca por código de barras ni lista los pueblos.
 - **El webhook de pagos ya está programado** en NexoPOS. Falta quien lo reciba.
 - **El comerciante hoy ve los pedidos de Mercado Pago sin pagar**, y los puede aceptar.
-- **Un comercio sin ClubPay no podría vender por la app** si se exige identificarse ante
-  él. Proponemos una salida en la sección 5.
+- **El login es ClubPay y es solo autenticación.** El comercio no configura nada. Hoy no es
+  así: el canje usa la clave de ClubPay de cada comercio. Hay que cambiarlo (sección 5).
 
-### Lo que tiene que decidir German
+### Lo que decidió German (27/12/2026)
 
-| # | Decisión | Proponemos |
+| # | Tema | Decisión |
 |---|---|---|
-| 1 | ¿Se puede mirar sin cuenta? | Sí: «Mirar sin cuenta», y cuenta para comprar |
-| 2 | ¿Cómo se compra en un comercio sin ClubPay? | Con la sesión iniciada, pero el pedido va con nombre y teléfono, como en la web |
-| 3 | ¿El comerciante ve los pedidos sin pagar? | No, hasta que se paguen. Lo hace NexoPOS |
-| 4 | ¿Se avisa un pago rechazado? | Sí, una sola vez. Es el estado de una compra en curso, no un reclamo de deuda (P2) |
-| 5 | ¿La app muestra «Mis pedidos»? | Sí, guardados en el teléfono. **La web no lo tiene**, así que es decisión de producto |
-| 6 | Identificador `app.nexotienda` | Confirmarlo antes de la primera subida, junto con el titular del dominio |
+| 1 | Mirar sin cuenta | **Sí**, como hoy en la web y como Rappi |
+| 2 | Cuenta para comprar | **Al cerrar el pedido se pide login, en la web y en la app, con cualquier medio de pago.** La cuenta es la de ClubPay; quien no tiene la crea ahí mismo, sin instalar su app. El comercio recibe nombre, correo y teléfono, y **no necesita tener nada de ClubPay** |
+| 3 | Pedido de Mercado Pago sin pagar | **El comerciante no lo ve.** Sin pago, el pedido no se terminó de enviar. A la libreta sí entra directo |
+| 4 | Aviso de pago rechazado | **No, por ahora** |
+| 5 | «Mis pedidos» | **Sí, en la app y también en la web** |
+| 6 | Identificador | **`app.nexotienda`, confirmado** |
+| 7 | Celular validado por WhatsApp | **Se suma como nivel 2, sin ser obligatorio.** Cada comercio decide hasta cuánto confía en cada nivel (sección 5) |
+
+Cómo las leímos, para corregir si no era eso:
+
+- **La 3 es sobre Mercado Pago.** Pagar al retirar o al recibir sigue como hoy.
+- **La 4 es sobre el aviso al teléfono.** La pantalla del pedido sigue diciendo que el pago
+  se rechazó y deja reintentar, como hoy.
+
+La 2 cambia el punto del ADR-0002 que decía que un pedido con pago online no requiere cuenta.
+La web sigue como está hasta que el login nuevo funcione en todas las tiendas.
 
 ---
 
@@ -107,6 +118,18 @@ NexoPOS (`stores`, `products`, `orders`).
 
 `/salir` y `/vincular` se quedan en la web: solo tocan la cookie o son de desarrollo.
 
+### Mis pedidos (etapa 3, web y app)
+
+| Endpoint | Para qué |
+|---|---|
+| `GET /stores/:slug/orders` | Los pedidos de esta persona **en este comercio**, según la sesión |
+
+- **Con sesión**, la lista sale de NexoPOS y se ve igual en la web y en el teléfono. Hoy
+  NexoPOS solo devuelve un pedido por su código: hay que pedirle la lista por cuenta.
+- **En la web es por comercio**, porque cada tienda es un sitio aparte. **La app junta los de
+  todos** en el teléfono, con la sesión de cada uno. El servidor nunca los cruza (P3).
+- Un pedido sin pagar aparece como «Falta pagarlo», con el botón para hacerlo.
+
 ### Avisos (etapa 4)
 
 | Endpoint | Para qué |
@@ -159,6 +182,14 @@ las cuatro columnas de arriba.
 
 ## 5. Sesión
 
+### La cuenta de ClubPay es la cuenta del ecosistema
+
+**Un solo lugar, propio y en ClubPay, donde la persona crea su cuenta, entra, valida sus datos
+y los administra.** El ejemplo que dio German es cómo lo hace Google con su cuenta; es una
+comparación, no una integración. Las aplicaciones no tienen pantallas de
+cuenta propias: mandan ahí y la persona vuelve a donde estaba. Proponemos escribirlo en el
+ADR-0002, porque alcanza a todas las aplicaciones y no solo a NexoTienda.
+
 ### Cómo entra la persona
 
 1. La app abre la **web de ingreso de ClubPay** en el navegador seguro del sistema.
@@ -172,7 +203,64 @@ las cuatro columnas de arriba.
 La primera vez en un comercio, ClubPay pide aceptar «Vas a identificarte ante…». Después es
 automático. `linkedAt` sigue cortando la sesión si el vínculo cambia.
 
-### Qué le pedimos a ClubPay
+### El login no depende del comercio
+
+Al cerrar el pedido, la persona entra con su cuenta de ClubPay o la crea, y el pedido sale
+con su nombre, correo y teléfono. ClubPay solo dice **quién es**. La clave de ClubPay de un
+comercio queda para lo suyo: cobrar con QR, descuentos, puntos y libreta.
+
+Hoy el ingreso reusa el mecanismo de la libreta (`/pos/tienda/sessions`), que pide la clave
+del comercio; sin ella NexoPOS contesta 409. Lo que cambia:
+
+| Equipo | Cambio |
+|---|---|
+| **ClubPay** | Un canje de identidad con **una sola clave de plataforma, la de NexoPOS**, para todas las tiendas. Recibe el token y el slug; devuelve identificador, nombre, correo, teléfono y nivel de verificación |
+| **ClubPay y NexoPOS** | NexoPOS le avisa con esa clave todas las tiendas publicadas, y `/entrar` las acepta aunque el comercio no use ClubPay |
+| **NexoPOS** | Canjea con esa clave, y busca o crea la ficha del cliente en ese comercio |
+| **NexoTienda** | Pide login al cerrar todo pedido. La cadena sigue siendo NexoTienda → NexoPOS → ClubPay |
+
+Condiciones:
+
+- **El token vale para una sola tienda**, un solo uso y dos minutos, como hoy.
+- **El identificador es distinto en cada comercio** (P3). Donde el comercio ya usa ClubPay,
+  es el mismo `account_id` de hoy, para no duplicar fichas ni perder libretas.
+- **El teléfono hace falta.** En ClubPay es opcional: si la cuenta no lo tiene, se pide al
+  cerrar el pedido.
+- **Tener cuenta alcanza para entrar.** Validar el correo o el celular no es obligatorio:
+  sube hasta cuánto se puede comprar. Hoy ClubPay no deja entrar con el correo sin validar
+  (`403` en `POST /me/tienda`), y eso tiene que cambiar.
+
+### Los niveles, y hasta dónde confía cada comercio
+
+Los niveles son los del ADR-0002. Los topes los pone el comercio en NexoPOS y **ya están
+programados** (`reglas-pedidos.ts`), con una fila por nivel, tope de monto y tope de productos.
+Los valores de arranque son los de German (27/12):
+
+| Nivel | Qué validó | Valores de arranque | Estado |
+|---|---|---|---|
+| 0 | Nada: solo tiene cuenta | 10 productos y $20.000. Hoy no puede pagar en mano | Falta que ClubPay lo deje entrar |
+| 1 | Correo | 20 productos y $40.000 | Funciona |
+| 2 | Correo y celular, por WhatsApp | 100 productos y $80.000 | ClubPay ya empezó; falta que cuente como nivel |
+| 3 | DNI con foto y cara | Sin tope de productos, $160.000 | No existe todavía |
+
+- **Los topes valen para pagar al retirar o al recibir.** Mercado Pago ya viene pago y la
+  libreta tiene su propio límite.
+- **NexoPOS cuenta productos distintos, no unidades**: 50 cajas de fósforos son 1. Las frena
+  el tope de monto.
+- **Las reglas están apagadas** hasta que cada comerciante las prende.
+
+Qué falta para el nivel 2:
+
+| Equipo | Cambio |
+|---|---|
+| **ClubPay** | Contar el celular validado como nivel 2. Su servidor ya manda y comprueba el código (DEC-035), pero ese dato hoy no cambia el nivel |
+| **ClubPay** | La página de la cuenta en la web, con «Validá tu celular», para quien no tiene su app |
+| **ClubPay** | Confirmar que Meta aprobó la verificación del negocio y la plantilla del código. Según sus documentos estaba en revisión, y sin eso el código no sale |
+| **NexoPOS** | Preguntar el nivel con la clave de plataforma. Hoy usa la del comercio, y sin ella toda cuenta queda en nivel 0 |
+| **NexoPOS** | En el rechazo por tope, decir qué nivel alcanzaría para ese pedido |
+| **NexoTienda** | Ofrecerlo ahí mismo: «Validá tu celular y podés pedir hasta $80.000». Va a la página de la cuenta en ClubPay y vuelve al carrito |
+
+### Qué más le pedimos a ClubPay
 
 1. **Una sesión de tipo `tienda`**, distinta de la del socio. Ya tienen el patrón: los
    tokens `merchant` y `subcommission`. Solo sirve para `GET` y `POST /me/tienda`; en
@@ -191,14 +279,10 @@ automático. `linkedAt` sigue cortando la sesión si el vínculo cambia.
 **app** habla con ClubPay solo para entrar, renovar, salir y pedir el token de un comercio.
 El **servidor** de NexoTienda, nunca.
 
-### Dos cosas que cambian la idea de «entra y listo»
+### Una cosa que conviene avisar
 
 - **ClubPay pide nombre, apellido y DNI** para identificarse ante un comercio (`403` si
   faltan). Una cuenta nueva los carga una vez. Conviene decirlo antes de pedir la cuenta.
-- **Un comercio sin ClubPay no puede identificar a nadie.** El canje le contesta 409.
-  Exigir identificación dejaría a esos comercios sin ventas por la app, aunque sí venden por
-  la web. **Proponemos** que ahí la persona, con su sesión iniciada, mande el pedido con
-  nombre y teléfono. Para el comercio es igual que un pedido de la web.
 
 ## 6. Pantallas de la primera versión y paridad
 
@@ -214,13 +298,13 @@ El **servidor** de NexoTienda, nunca.
 | Carrito por comercio y «lo que solés llevar» | Sí, en el navegador | Sí, en el teléfono | 2 |
 | Comercio cerrado: encargar o bloquear | Sí | Sí | 2 |
 | Lector de códigos de barras | No corresponde | Sí, **depende de NexoPOS** | 2 |
-| Entrar con ClubPay | Solo para la libreta o para pagar en mano | Sí, para comprar | 3 |
-| Comprar sin cuenta | Sí | No (excepción acordada) | — |
+| Entrar con ClubPay | Hoy, solo para la libreta. **Pasa a pedirse en toda compra** | Sí, en toda compra | 3 |
+| Comprar sin cuenta | Hoy sí. **Se termina con el login nuevo** | No | 3 |
 | Checkout: retiro, reparto, correo, topes y `code` | Sí | Sí | 3 |
 | Mercado Pago y reintento | Sí | Sí | 3 |
 | Seguimiento del pedido | Sí | Sí | 3 |
 | Libreta: saldo, disponible, cierre | Sí | Sí | 3 |
-| Mis pedidos | No | A decidir (decisión 5) | 3 |
+| Mis pedidos | **Se agrega** | Sí, **depende de NexoPOS** | 3 |
 | Avisos del pedido | No corresponde | Sí | 4 |
 | Emparejar otra pantalla | Sí | No: el código nace en la computadora | — |
 | Pagar con ClubPay | No | Más adelante | 6 |
@@ -240,7 +324,7 @@ la revisión de German, las pruebas en teléfonos ni la espera de otros equipos 
 |---|---|---|---|---|
 | 1 | Backend, API de lectura y web usándola | 1 a 2 h | La misma tienda por los dos caminos da lo mismo; apagar la variable vuelve atrás | Nadie |
 | 2 | App: pueblo, tienda, ficha, carrito, lector | 3 a 5 h | En simulador y en un teléfono, contra comercios reales, solo mirando | **NexoPOS** para el lector y elegir pueblo. El resto, nadie |
-| 3 | Login, pedido, Mercado Pago, libreta | 2 a 4 h | Comercio de prueba, con cada `code` de rechazo | **ClubPay** (sesión) y NexoPOS |
+| 3 | Login, pedido, Mercado Pago, libreta y «Mis pedidos» en web y app | 3 a 5 h | Comercio de prueba, con cada `code` de rechazo | **ClubPay** (sesión) y NexoPOS |
 | 4 | Webhook y avisos | 1 a 2 h | Mover un pedido en el comercio de prueba; repetir y desordenar eventos | **NexoPOS** carga la URL y el secreto |
 | 5 | Publicación | 1 h más las tiendas | Prueba interna en Play y TestFlight | **German** y la revisión de Apple |
 | 6 | Pagar con ClubPay | A estimar | — | **ClubPay** |
@@ -254,10 +338,11 @@ la 56; ClubPay y NexoPOS, la 54).
 |---|---|---|---|
 | 1 | Buscar por código exacto: `GET /v1/stores/:id/products?ean=`, y lo mismo en el pueblo | Lector | 2 |
 | 2 | Lista de pueblos con comercios que aceptaron aparecer | Inicio | 2 |
-| 3 | Si el comercio tiene ClubPay, en `Store` | Saber cómo se compra ahí | 3 |
+| 3 | Canjear el ingreso **y preguntar el nivel** con una sola clave de plataforma, no con la del comercio; y decir en el rechazo qué nivel alcanza | Login en todos los comercios (sección 5) | 3 |
 | 4 | Clave de repetición en `POST /v1/orders` | Un corte de red no crea dos pedidos | 3 |
-| 5 | Ocultar el pedido `online` hasta que se pague, y cerrar los que nunca se pagan | Decisión 3 | 3 |
-| 6 | **Vaciar la cola vieja de avisos** antes de cargar la URL | Ver abajo | 4 |
+| 5 | Ocultar el pedido `online` al comerciante —pantalla, app y ERP— hasta que se pague, y cerrar los que nunca se pagan | Decisión 3 | 3 |
+| 6 | Lista de pedidos de una cuenta en un comercio: `GET /v1/cuentas/:accountId/pedidos?storeId=` | Mis pedidos | 3 |
+| 7 | **Vaciar la cola vieja de avisos** antes de cargar la URL | Ver abajo | 4 |
 
 Sin el 1 y el 2 la etapa 2 avanza igual: el lector queda apagado y el pueblo se fija en
 Morrison.
@@ -269,6 +354,7 @@ Morrison.
 - **La cola de NexoPOS viene acumulando desde septiembre**, porque nunca tuvo URL. Al
   cargarla saldría todo junto. No le llegaría a nadie, porque nadie sigue esos pedidos,
   pero conviene vaciarla. De nuestro lado, además, un evento de más de 12 horas no avisa.
+- **`order.pago_rechazado` se recibe y no avisa** (decisión 4).
 - Textos sin importes ni productos: «Tu pedido en Jure Hnos está listo».
 - **Se conserva el sondeo** con la pantalla abierta. NexoPOS manda la cola cada 15 segundos
   y un aviso del sistema no siempre llega.
@@ -307,7 +393,7 @@ app y sin API.
 
 ## 10. Qué sigue
 
-1. German aprueba o corrige la tabla de decisiones. **La etapa 1 no espera ninguna**, solo
-   la aprobación del diseño.
-2. Escribimos los pedidos a ClubPay (sección 5) y a NexoPOS (sección 7), uno por equipo.
+1. German da el arranque de la etapa 1.
+2. Los pedidos ya están escritos, uno por equipo: `a-clubpay/cuenta-unica.md` y
+   `a-nexopos/login-unico-y-app.md`. German los reenvía.
 3. Arranca la etapa 1.

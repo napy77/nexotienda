@@ -273,6 +273,28 @@ persona ve «Tu libreta se cerró acá» y vuelve a entrar desde ClubPay. La API
 
 **Afecta** NexoTienda.
 
+## DEC-018 — Toda compra pide login, y el login es solo autenticación
+
+**Fecha** 2026-12-27 · **Estado** decidido, **sin construir** · **Decidió** Germán
+
+**Decisión.** Se mira sin cuenta. Al cerrar el pedido se entra con la cuenta de ClubPay o se
+crea, en la web y en la app y con cualquier forma de pago. El comercio no necesita tener nada
+de ClubPay. Validar el correo o el celular no es obligatorio: cada comercio decide cuánto
+acepta en cada nivel. La cuenta se administra en una página propia de ClubPay (el modelo
+es el de la cuenta de Google, sin usar nada de Google); acá no hay pantallas de cuenta.
+
+**Motivo.** Que el comercio sepa quién le compra, y frenar el pedido de broma.
+
+**Consecuencias.**
+- Cambia el ADR-0002 en un punto: pagar con Mercado Pago también pide cuenta.
+- El canje deja de usar la clave de cada comercio y pasa a una de plataforma, entre NexoPOS y
+  ClubPay. **La tienda no pide login en todo pedido hasta que eso esté**: antes, dejaría de
+  vender en los comercios sin clave.
+- Un pedido de Mercado Pago sin pagar no se le muestra al comerciante.
+
+**Afecta** NexoTienda, NexoPOS, ClubPay. Pedidos: `a-clubpay/cuenta-unica.md` y
+`a-nexopos/login-unico-y-app.md`.
+
 ---
 
 ## Abiertas
