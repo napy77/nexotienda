@@ -32,7 +32,9 @@ APP_DIR=/opt/nexotienda
 APP_USER=nexotienda
 DOMAIN=nexotienda.app
 PORT=3100
-API_PORT=4020
+# Se cambia con API_PORT en el .env; el servicio lee el mismo.
+API_PORT=$(sed -nE 's/^API_PORT="?([0-9]+)"?[[:space:]]*$/\1/p' "$APP_DIR/.env" 2>/dev/null | tail -1 || true)
+API_PORT=${API_PORT:-3101}
 
 if [[ $EUID -ne 0 ]]; then
   echo "Ejecutar como root: sudo bash $0" >&2
@@ -63,7 +65,8 @@ fi
 # Lo mismo con el de la API.
 if ss -lntp 2>/dev/null | grep -q ":${API_PORT}\b"; then
   if ! systemctl is-active --quiet nexotienda-api; then
-    fail "El puerto ${API_PORT} está ocupado por otra cosa. Se cambia con API_PORT en $APP_DIR/.env, acá y en deploy/nginx-nexotienda-api.conf."
+    ss -lntp | grep ":${API_PORT}\b" >&2 || true
+    fail "El puerto ${API_PORT} lo usa el programa de arriba. Poné otro en $APP_DIR/.env, por ejemplo API_PORT=3102, y corré esto de nuevo."
   fi
 fi
 
@@ -182,19 +185,32 @@ else
   echo "  config ya existe (la administra certbot), no se toca"
 fi
 
-# La API, en su propio archivo. Si nginx no la valida se saca: este nginx también atiende a
-# NexoPOS y a ClubPay, y un archivo roto les impediría recargar a ellos.
+# La API, en su propio archivo, con el puerto que toque. Si nginx no lo valida vuelve el que
+# estaba: este nginx también atiende a NexoPOS y a ClubPay, y un archivo roto les impediría
+# recargar a ellos.
 API_SITE=/etc/nginx/sites-available/nexotienda-api
-if [[ -n "$API_OK" && ! -f "$API_SITE" && -d "/etc/letsencrypt/live/${DOMAIN}" ]]; then
-  cp "$APP_DIR/deploy/nginx-nexotienda-api.conf" "$API_SITE"
-  ln -sf "$API_SITE" /etc/nginx/sites-enabled/nexotienda-api
-  if nginx -t 2>/dev/null; then
-    echo "  api.${DOMAIN} instalada"
-  else
-    nginx -t || true
-    rm -f "$API_SITE" /etc/nginx/sites-enabled/nexotienda-api
-    echo "  ⚠ nginx no validó la config de la API y se sacó. La tienda sigue igual."
+API_LINK=/etc/nginx/sites-enabled/nexotienda-api
+if [[ -n "$API_OK" && -d "/etc/letsencrypt/live/${DOMAIN}" ]]; then
+  NUEVA=$(mktemp)
+  VIEJA=$(mktemp)
+  sed "s/__API_PORT__/${API_PORT}/" "$APP_DIR/deploy/nginx-nexotienda-api.conf" > "$NUEVA"
+  if ! cmp -s "$NUEVA" "$API_SITE"; then
+    [[ -f "$API_SITE" ]] && cp "$API_SITE" "$VIEJA"
+    install -m 644 "$NUEVA" "$API_SITE"
+    ln -sf "$API_SITE" "$API_LINK"
+    if nginx -t 2>/dev/null; then
+      echo "  api.${DOMAIN} instalada"
+    else
+      nginx -t || true
+      if [[ -s "$VIEJA" ]]; then
+        install -m 644 "$VIEJA" "$API_SITE"
+      else
+        rm -f "$API_SITE" "$API_LINK"
+      fi
+      echo "  ⚠ nginx no validó la config de la API y se deshizo. La tienda sigue igual."
+    fi
   fi
+  rm -f "$NUEVA" "$VIEJA"
 fi
 
 nginx -t || fail "La config de nginx no valida. NO se recargó: los otros sitios siguen andando."

@@ -3,7 +3,7 @@
 La API de lectura que usa la web y va a usar la app. Código en `backend/`; el cliente, en
 `compartido/api/cliente.ts`. **No guarda nada**: lee de NexoPOS, traduce y contesta.
 
-`https://api.nexotienda.app/v1` desde internet · `http://127.0.0.1:4020/v1` desde la web.
+`https://api.nexotienda.app/v1` desde internet · `http://127.0.0.1:3101/v1` desde la web.
 
 | Endpoint | Qué devuelve |
 |---|---|

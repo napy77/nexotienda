@@ -14,7 +14,7 @@ import type { CatalogoPort } from '../../compartido/nexopos/types';
 
 const { NEXOPOS_API_URL = '', NEXOPOS_KEY_CATALOGO = '', API_PORT } = process.env;
 const directo = catalogoDeNexoPos({ base: NEXOPOS_API_URL, clave: NEXOPOS_KEY_CATALOGO });
-const nuestra = clienteApi(`http://127.0.0.1:${Number(API_PORT) || 4020}`);
+const nuestra = clienteApi(`http://127.0.0.1:${Number(API_PORT) || 3101}`);
 
 let distintas = 0;
 

@@ -13,7 +13,7 @@ const app = crearApi(
   { appMinima: APP_VERSION_MINIMA },
 );
 
-const puerto = Number(API_PORT) || 4020;
+const puerto = Number(API_PORT) || 3101;
 // Solo este servidor. A internet sale por nginx, y de eso depende `ipDeAfuera`.
 const server = app.listen(puerto, '127.0.0.1', (err) => {
   if (err) {

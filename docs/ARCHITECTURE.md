@@ -30,7 +30,7 @@ Ver `DATABASE.md`.
             NexoPOS  ──►  ClubPay
 ```
 
-Al lado corre **nuestra API** (`backend/`, systemd, :4020), que lee el catálogo de NexoPOS y
+Al lado corre **nuestra API** (`backend/`, systemd, :3101), que lee el catálogo de NexoPOS y
 sale a internet en `api.nexotienda.app` para la app. La web la usa si está puesta
 `NEXOTIENDA_API_URL`; si no, lee de NexoPOS directo. Los dos caminos usan la misma
 traducción (`compartido/`). Los pedidos y las cuentas van siempre directo. Ver

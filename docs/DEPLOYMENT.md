@@ -18,7 +18,7 @@ acá sólo se la alcanza por HTTPS, con las claves de NexoPOS.
 | Directorio | `/opt/nexotienda` |
 | Usuario | `nexotienda` |
 | Servicio | `nexotienda.service` (systemd) |
-| API propia | `nexotienda-api.service`, puerto **4020** atado a `127.0.0.1`. nginx la publica en `api.nexotienda.app` |
+| API propia | `nexotienda-api.service`, puerto **3101** atado a `127.0.0.1`. nginx la publica en `api.nexotienda.app`. **El 4020 no: es de `bankstore-api.service`**, que corre en la misma máquina. Antes de elegir un puerto, `sudo ss -lntp` |
 | Puerto | **3100** — el 3000 lo usa el frontend de NexoPOS en la misma máquina |
 | Proxy | nginx, `server_name *.nexotienda.app` |
 | Node | `npx next start -p 3100` |
@@ -53,8 +53,8 @@ arranca con datos de prueba**, que es el modo demo.
 | `NEXOPOS_KEY_CATALOGO` | Lo que la tienda le muestra a cualquiera |
 | `NEXOPOS_KEY_PEDIDOS` | Escribe pedidos; no llega a ninguna cuenta |
 | `NEXOPOS_KEY_CUENTAS` | La sensible. Además pide la sesión del token de ClubPay. **De ella se deriva la firma de las sesiones**: cambiarla cierra todas las libretas abiertas |
-| `NEXOTIENDA_API_URL` | Vacía: la web lee el catálogo directo de NexoPOS. `http://127.0.0.1:4020`: lo lee de nuestra API. Ver «Pasar la web a la API propia» |
-| `API_PORT` · `APP_VERSION_MINIMA` | Opcionales, de la API. Default 4020 y `0.0.0` |
+| `NEXOTIENDA_API_URL` | Vacía: la web lee el catálogo directo de NexoPOS. `http://127.0.0.1:3101`: lo lee de nuestra API. Ver «Pasar la web a la API propia» |
+| `API_PORT` · `APP_VERSION_MINIMA` | Opcionales, de la API. Default 3101 y `0.0.0` |
 | `CLUBPAY_WEB_URL` | Opcional. A dónde se manda a identificarse (CR-0003). Default `https://www.clubpay.com.ar`. Se lee en cada request: no hace falta recompilar |
 | `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda` |
 
@@ -63,13 +63,13 @@ renderiza cualquier tienda. Ver DEC-003.
 
 ## Pasar la web a la API propia
 
-`deploy.sh` compila y levanta la API, e instala `api.nexotienda.app` en nginx la primera vez.
+`deploy.sh` compila y levanta la API, e instala `api.nexotienda.app` en nginx.
 **No le cambia nada a la web.** Para pasarla:
 
 ```bash
 # 1. Que los dos caminos contesten lo mismo. Solo lee
 sudo bash /opt/nexotienda/deploy/comparar-api.sh <comercio> <pueblo>
-# 2. En /opt/nexotienda/.env:  NEXOTIENDA_API_URL=http://127.0.0.1:4020
+# 2. En /opt/nexotienda/.env:  NEXOTIENDA_API_URL=http://127.0.0.1:3101
 sudo systemctl restart nexotienda
 ```
 
