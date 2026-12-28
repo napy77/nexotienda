@@ -100,7 +100,7 @@ renovación de **todas** las tiendas a la vez; están reservados en `src/lib/slu
 systemctl status nexotienda
 sudo journalctl -u nexotienda -n 80 --no-pager
 sudo journalctl -u nexotienda-api -n 80 --no-pager
-curl -s https://api.nexotienda.app/health
+curl -s http://127.0.0.1:3101/health   # adentro del server, api.nexotienda.app muchas veces no anda
 sudo bash /opt/nexotienda/deploy/diagnostico-campanas.sh <slug>
 sudo certbot renew --dry-run
 ```
