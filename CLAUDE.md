@@ -17,7 +17,7 @@ fidelización; identidad del comprador).
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · systemd + nginx.
-La API propia (`backend/`): Node + Express, solo lectura.
+La API propia (`backend/`): Node + Express, sin base.
 Sin base de datos. Sin ORM. Estado propio: cookies `httpOnly` y `localStorage`.
 
 ## Estructura
@@ -27,9 +27,10 @@ src/app/            rutas. Todo cuelga de /s/[sub]/ — el subdominio lo reescri
 src/components/     UI
 src/lib/nexopos/    pedidos y cuentas (client.ts), datos de prueba (fixtures.ts) y de dónde se lee (index.ts)
 compartido/         lo que usan la web, la API y la app: tipos, catálogo de NexoPOS, portada, cliente de la API, horario, carrito, cerrado, árbol, formato
+  servidor/         solo para la web y la API: usa las claves. La app no lo importa nunca
 backend/            la API propia, con su package.json. No importa nada de src/
-mobile/             la app (Expo), con su package.json. Lee solo de nuestra API. No importa nada de src/
-src/lib/*.ts        reglas de la web: credit, libreta, session, slug. Las que usa la app están en compartido/
+mobile/             la app (Expo), con su package.json. Habla solo con nuestra API. No importa nada de src/
+src/lib/*.ts        reglas de la web: libreta, session, slug. Las que usa la app están en compartido/
 deploy/             scripts de despliegue y diagnóstico
 docs/               documentación (ver abajo)
 contexto/           PDFs de negocio. NO analizar salvo pedido explícito

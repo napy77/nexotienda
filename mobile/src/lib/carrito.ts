@@ -70,6 +70,7 @@ export function useCarrito(slug: string) {
       cantidadDe: (id: string) => cantidadDe(lines, id),
       enElTope: (p: Product) => enElTope(lines, p),
       sumar: (p: Product, delta: number) => cambiar(slug, (l) => cambiarCantidad(l, p, delta)),
+      vaciar: () => cambiar(slug, () => VACIO),
       sacar: (id: string) => cambiar(slug, (l) => l.filter((x) => x.product.id !== id)),
     }),
     [lines, slug],

@@ -307,8 +307,8 @@ es el de la cuenta de Google, sin usar nada de Google); acá no hay pantallas de
   guardar.
 - La API es pública y NexoPOS no filtra por tienda publicada: lo filtra la nuestra.
 - La web no cambia sola de camino si la API falla. Taparía la falla; systemd la reinicia.
-- `compartido/` tiene solo lo que hoy usan dos. Las que usa la app ya se mudaron (DEC-020);
-  `credit` y `libreta`, cuando las necesite.
+- `compartido/` tiene solo lo que hoy usan dos. Las que usa la app ya se mudaron (DEC-020 y
+  DEC-021).
 
 **Afecta** NexoTienda.
 
@@ -328,6 +328,29 @@ textos. Horario, disponibilidad, carrito, comercio cerrado, árbol, ventajas y f
 - Lee solo de `api.nexotienda.app` y no lleva ninguna clave.
 - El horario se calcula en hora argentina en todos lados. Se corrigió también en la web.
 - Buscar un código dentro de una tienda no ofrece otros comercios: el cliente está en esa.
+
+**Afecta** NexoTienda.
+
+## DEC-021 — La app entra con ClubPay por la web de la tienda, y con un código que solo le sirve a ella
+
+**Fecha** 2026-12-28 · **Estado** etapa 3 construida, sin desplegar · **Decidió** Germán (alcance); NexoTienda (técnica)
+
+**Decisión.** La app abre ClubPay en el navegador del teléfono. ClubPay vuelve a la web de la tienda,
+como siempre, y la web le pasa el ingreso a la app **cifrado**. Para abrirlo hace falta un secreto
+que nunca salió del teléfono. La app lo canjea en nuestra API por una sesión. El recorrido está en
+`INTEGRATIONS.md`, 5 ter.
+
+**Motivo.** ClubPay solo vuelve a direcciones de la tienda, y así no tiene que cambiar nada. Cualquier
+app puede anotarse como `nexotienda://` y quedarse con lo que llega por ahí: sin el secreto no le sirve.
+
+**Consecuencias.**
+- **Una sesión por comercio**, igual que en la web: el identificador es de la relación (P3). La
+  persona entra una vez en cada tienda. Una sola entrada para todas depende de ClubPay.
+- La sesión es la misma que la de la web, con la misma firma, y se guarda en el llavero del teléfono.
+- **`compartido/servidor/` es solo para la web y la API.** Usa las claves; la app no lo importa nunca.
+- Si la conexión se corta al mandar el pedido, la app repite con la misma clave y no se duplica.
+- En Android el navegador se abre sin el intermediario de Expo: si el sistema cerraba la app, mostraba
+  la página anterior en vez de Mercado Pago.
 
 **Afecta** NexoTienda.
 

@@ -1,19 +1,9 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { CatalogoPort, Product } from '../../compartido/nexopos/types';
+import { rutasDeCompra, type OpcionesDeCompra } from './compra';
+import { noExiste, Rechazo } from './errores';
 import { freno, ipDeAfuera } from './freno';
 import { abrirFoto, porEnlace } from './imagenes';
-
-class Rechazo extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    mensaje: string,
-  ) {
-    super(mensaje);
-  }
-}
-
-const noExiste = (que: string) => new Rechazo(404, 'no_existe', `No existe ${que}.`);
 
 /** Un `?q=a&q=b` llega como arreglo: se toma como ausente. */
 const texto = (v: unknown, max = 200) =>
@@ -52,6 +42,8 @@ export function crearApi(
     busquedasPorMinuto?: number;
     /** Cómo se ve esta API desde internet. Para armar los enlaces de las fotos. */
     publica?: string;
+    /** Lo que hace falta para vender. Sin esto, la API solo lee. */
+    compra?: OpcionesDeCompra;
   } = {},
 ) {
   const app = express();
@@ -213,6 +205,8 @@ export function crearApi(
     res.json({ minima: opciones.appMinima ?? '0.0.0' });
   });
 
+  if (opciones.compra) v1.use(rutasDeCompra(catalogo, opciones.compra));
+
   app.use((_req, res) => {
     res.status(404).json({ error: 'Esa dirección no existe.', code: 'ruta_desconocida' });
   });
@@ -226,6 +220,13 @@ export function crearApi(
     // Un `%` suelto en la dirección: lo lanza Express al decodificar.
     if (err instanceof URIError) {
       res.status(400).json({ error: 'Esa dirección está mal escrita.', code: 'pedido_invalido' });
+      return;
+    }
+    // Un cuerpo que no es JSON o es enorme. Se reconoce por `type`, que lo pone
+    // `express.json`: un error de NexoPOS también trae `status`, y no es culpa de quien llama.
+    const { status, type } = (err ?? {}) as { status?: number; type?: unknown };
+    if (typeof type === 'string' && status && status < 500) {
+      res.status(status).json({ error: 'Ese pedido está mal armado.', code: 'pedido_invalido' });
       return;
     }
     // La causa va al log y no a la respuesta: nombra direcciones internas.

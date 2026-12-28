@@ -18,6 +18,14 @@ export function guardar(clave: string, valor: unknown): void {
   AsyncStorage.setItem(clave, JSON.stringify(valor)).catch(() => {});
 }
 
+export function borrar(clave: string): void {
+  AsyncStorage.removeItem(clave).catch(() => {});
+}
+
 export const CLAVE_PUEBLO = 'nexotienda:pueblo';
 export const claveCarrito = (slug: string) => `nexotienda:carrito:${slug}`;
 export const claveComprados = (slug: string) => `nexotienda:comprados:${slug}`;
+export const claveBorrador = (slug: string) => `nexotienda:borrador:${slug}`;
+export const claveIntento = (slug: string) => `nexotienda:intento:${slug}`;
+/** En qué comercios se entró. Las sesiones van aparte, en el guardado seguro. */
+export const CLAVE_SESIONES = 'nexotienda:sesiones';

@@ -1,12 +1,18 @@
 import { clienteApi } from '@compartido/api/cliente';
+import { clienteCompra } from '@compartido/api/compra';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'https://api.nexotienda.app';
 
 /** Los comercios se nombran por su slug: donde dice `storeId` va el slug. */
 export const api = clienteApi(BASE);
 
-/** La dirección de la tienda en la web, que es la que se comparte. */
-export const enLaWeb = (slug: string, camino = '') => `https://${slug}.nexotienda.app${camino}`;
+/** Entrar, comprar y seguir pedidos. */
+export const compra = clienteCompra(BASE);
+
+const WEB = process.env.EXPO_PUBLIC_TIENDA_WEB ?? 'https://{slug}.nexotienda.app';
+
+/** La dirección de la tienda en la web: la que se comparte, y a donde vuelve ClubPay. */
+export const enLaWeb = (slug: string, camino = '') => WEB.replace('{slug}', slug) + camino;
 
 /** La versión más vieja de la app que todavía sirve. */
 export async function versionMinima(): Promise<string> {

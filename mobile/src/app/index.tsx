@@ -1,16 +1,17 @@
 import { Stack, useRouter } from 'expo-router';
-import { BadgeCheck, ScanBarcode, Store as IconoComercio } from 'lucide-react-native';
+import { BadgeCheck, ReceiptText, ScanBarcode, Store as IconoComercio } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { openLabel, openState } from '@compartido/horario';
 import type { Store, Town, TownSearchHit } from '@compartido/nexopos/types';
 import { ElegirPueblo } from '@/components/ElegirPueblo';
 import { EnElPueblo } from '@/components/EnElPueblo';
-import { Aviso, Boton, Buscador, Cargando, Falla, SinActualizar } from '@/components/ui';
+import { Aviso, Boton, Buscador, Cargando, Enlace, Falla, SinActualizar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDatos } from '@/lib/datos';
 import { c } from '@/lib/estilo';
 import { CLAVE_PUEBLO, guardar, leer } from '@/lib/guardado';
+import { useSesiones } from '@/lib/sesion';
 
 type Pueblo = Pick<Town, 'slug' | 'name'>;
 
@@ -55,6 +56,7 @@ export default function Inicio() {
 /** Un buscador de existencias, no un marketplace (D11): la caja de búsqueda va primero. */
 function EnPueblo({ pueblo }: { pueblo: Pueblo }) {
   const router = useRouter();
+  const { abiertas } = useSesiones();
   const { datos: stores, fallo, recargar } = useDatos(`pueblo:${pueblo.slug}`, () =>
     api.listTownStores(pueblo.slug),
   );
@@ -145,6 +147,15 @@ function EnPueblo({ pueblo }: { pueblo: Pueblo }) {
       </View>
 
       <View style={{ padding: 16, gap: 24 }}>
+        {abiertas.length > 0 && (
+          <View style={{ flexDirection: 'row' }}>
+            <Enlace
+              icono={ReceiptText}
+              texto="Mis pedidos"
+              onPress={() => router.push('/pedidos')}
+            />
+          </View>
+        )}
         {estado === 'fallo' ? (
           <Aviso titulo="No pudimos buscar" texto="Fijate si tenés señal y probá de nuevo." />
         ) : (

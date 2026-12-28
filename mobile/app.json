@@ -45,7 +45,9 @@
           "barcodeScannerEnabled": true
         }
       ],
-      "expo-font"
+      "expo-font",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

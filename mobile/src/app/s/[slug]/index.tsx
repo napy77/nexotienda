@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ScanBarcode } from 'lucide-react-native';
+import { BookMarked, ReceiptText, ScanBarcode } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Portada, Product, Store } from '@compartido/nexopos/types';
 import { Chips } from '@/components/Chips';
 import { ConTienda } from '@/components/ConTienda';
 import { Estanteria } from '@/components/Estanteria';
+import { BarraSesion } from '@/components/Sesion';
 import { Encabezado, Ventajas } from '@/components/Tienda';
-import { Aviso, Buscador, Cargando, Contacto, Falla, SinActualizar } from '@/components/ui';
+import { Aviso, Buscador, Cargando, Contacto, Enlace, Falla, SinActualizar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDatos } from '@/lib/datos';
 import { c } from '@/lib/estilo';
@@ -57,6 +58,19 @@ function Tienda({ store }: { store: Store }) {
         <>
           {fallo && <SinActualizar recargar={recargar} />}
           <View style={{ padding: 16, gap: 14 }}>
+            <BarraSesion store={store} volver={`/s/${slug}`} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Enlace
+                icono={ReceiptText}
+                texto="Mis pedidos"
+                onPress={() => router.push({ pathname: '/s/[slug]/pedidos', params: { slug } })}
+              />
+              <Enlace
+                icono={BookMarked}
+                texto="Mi libreta"
+                onPress={() => router.push({ pathname: '/s/[slug]/libreta', params: { slug } })}
+              />
+            </View>
             <Ventajas store={store} campaigns={portada.campaigns} pasillos={portada.pasillos} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <View style={{ flex: 1 }}>

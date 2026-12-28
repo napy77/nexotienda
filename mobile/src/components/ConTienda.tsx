@@ -17,12 +17,15 @@ export function ConTienda({
   slug,
   titulo,
   sinCarrito,
+  sinPrecios,
   children,
 }: {
   slug: string;
   /** Si falta, el nombre del comercio. */
   titulo?: string;
   sinCarrito?: boolean;
+  /** No muestra precios vigentes: avisa ella de lo suyo si no se pudo actualizar. */
+  sinPrecios?: boolean;
   children: (store: Store) => ReactNode;
 }) {
   const { datos, fallo, recargar } = useDatos(`tienda:${slug}`, () => api.resolveHost(slug));
@@ -50,7 +53,7 @@ export function ConTienda({
           headerRight: vende && !sinCarrito ? () => <BotonCarrito slug={slug} /> : undefined,
         }}
       />
-      {fallo && <SinActualizar recargar={recargar} />}
+      {fallo && !sinPrecios && <SinActualizar recargar={recargar} />}
       {vende ? children(store) : <SinTienda store={store} />}
     </>
   );

@@ -1,6 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-28** (etapa 2: la app)
+Última revisión: **2026-12-28** (etapa 3: comprar desde la app)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 |---|---|
 | **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app` y la web lee el catálogo de ahí (`NEXOTIENDA_API_URL`). **Etapa 2 construida, sin publicar**: `mobile/`, con pueblo, tiendas, góndolas, carrito y lector (`PARIDAD.md`). Necesita que se despliegue lo nuevo de la API. Sigue la etapa 3: login y pedidos. Falta el ícono definitivo y probar el lector en un iPhone de verdad |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app` y la web lee el catálogo de ahí (`NEXOTIENDA_API_URL`). **Etapas 2 y 3 construidas, sin publicar**: `mobile/`, con pueblo, tiendas, carrito, lector, login, pedido, Mercado Pago, seguimiento, libreta y Mis pedidos (`PARIDAD.md`). **La 3 necesita que se desplieguen la web y la API.** Falta probarla con ClubPay y Mercado Pago de verdad y en teléfonos de verdad, el ícono definitivo, y que los enlaces `https` abran la app. Sigue la etapa 4: avisos |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
@@ -107,6 +107,10 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **La app, etapa 3** (28/12, DEC-021): comprar, de punta a punta. Probada en los emuladores de
+  Android y iPhone contra un NexoPOS, un ClubPay y un Mercado Pago **simulados**, también con el
+  sistema cerrando la app durante el ingreso y el pago, y con la conexión cortada al mandar el
+  pedido. La web usa las mismas reglas, ahora en `compartido/`. **Sin desplegar.**
 - **La app, etapa 2** (28/12, DEC-020). Probada en los emuladores de Android y iPhone con los
   datos reales de Morrison. La API suma los pueblos, la búsqueda por código de barras y las fotos
   por enlace. Las reglas que comparten se mudaron a `compartido/`. **Sin desplegar.**

@@ -4,25 +4,12 @@ import { Check, Clock, PackageCheck, Truck } from 'lucide-react';
 import { nexopos } from '@/lib/nexopos';
 import { money } from '@/lib/format';
 import { statusSteps } from '@/lib/orderStatus';
+import { estadoDelPago, faltaElPago, huella, PAYMENT_LABEL } from '@compartido/pedido';
+import { TONO } from '@/components/tono';
 import { ContactButton, StoreShell } from '@/components/StoreShell';
 import { OrderCancelled } from '@/components/OrderCancelled';
 import { OrderLive } from '@/components/OrderLive';
 import { PagoOnline } from '@/components/PagoOnline';
-
-const PAYMENT_LABEL: Record<string, string> = {
-  efectivo_entrega: 'Efectivo al recibir',
-  // "Pagado online" se leía igual aunque el pago estuviera pendiente o rechazado.
-  online: 'Mercado Pago',
-  transferencia: 'Transferencia',
-  cuenta_corriente: 'Anotado en la libreta',
-};
-
-const PAYMENT_STATE: Record<string, { text: string; tone: string }> = {
-  pendiente: { text: 'Falta pagarlo', tone: 'bg-amber-100 text-amber-800' },
-  pagado: { text: 'Pagado', tone: 'bg-emerald-100 text-emerald-800' },
-  rechazado: { text: 'El pago no salió', tone: 'bg-red-100 text-red-800' },
-  reembolsado: { text: 'Devuelto', tone: 'bg-neutral-200 text-neutral-800' },
-};
 
 export default async function PedidoPage({
   params,
@@ -42,24 +29,14 @@ export default async function PedidoPage({
   const elaborated = products.some((p) => p?.origin === 'propio');
 
   const STEPS = statusSteps({ slotKind: order.slotKind, lines: order.lines, elaborated });
-  // Mercado Pago sin pagar: NexoPOS no se lo muestra al comercio hasta que se pague.
-  // Decir "el comercio recibió tu pedido" sería falso, así que ningún paso está hecho.
-  const sinPagar =
-    order.paymentMethod === 'online' &&
-    order.status === 'recibido' &&
-    (order.paymentStatus === 'pendiente' || order.paymentStatus === 'rechazado');
+  const sinPagar = faltaElPago(order); // Ningún paso está hecho.
   const currentIndex = sinPagar ? -1 : STEPS.findIndex((s) => s.key === order.status);
   const cancelado = order.status === 'cancelado';
 
-  // La misma huella que devuelve `orderPulseAction`. Si el servidor devuelve otra,
-  // es que el comerciante tocó algo y hay que rearmar la pantalla.
-  const pulse = [
-    order.status,
-    order.paymentStatus,
-    order.readyEstimate ?? '',
-    order.cancelReason ?? '',
-    order.paymentError ?? '',
-  ].join('|');
+  // La misma que devuelve `orderPulseAction`. Si el servidor devuelve otra, es que el
+  // comerciante tocó algo y hay que rearmar la pantalla.
+  const pulse = huella(order);
+  const pago = estadoDelPago(order);
 
   return (
     <StoreShell store={store}>
@@ -190,21 +167,11 @@ export default async function PedidoPage({
               <dt className="text-neutral-600">Pago</dt>
               <dd className="flex items-center gap-2 font-medium">
                 {PAYMENT_LABEL[order.paymentMethod]}
-                {/*
-                  Con un estado que no conocemos se omite la etiqueta en vez de caerse:
-                  antes, `reembolsado` hacía `undefined.tone` y la pantalla del pedido
-                  —la que el comprador tiene abierta— se rompía entera.
-                */}
-                {order.paymentStatus !== 'no_aplica' &&
-                  // "Falta pagarlo" en uno cancelado invita a pagar algo que ya no está.
-                  !(cancelado && order.paymentStatus === 'pendiente') &&
-                  PAYMENT_STATE[order.paymentStatus] && (
+                {pago && (
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                      PAYMENT_STATE[order.paymentStatus].tone
-                    }`}
+                    className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${TONO[pago.tono]}`}
                   >
-                    {PAYMENT_STATE[order.paymentStatus].text}
+                    {pago.texto}
                   </span>
                 )}
               </dd>

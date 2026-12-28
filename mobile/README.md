@@ -13,6 +13,9 @@ npm run android           # necesita JAVA_HOME (17) y ANDROID_HOME
 
 - Lee de `https://api.nexotienda.app`. Para otra API: `EXPO_PUBLIC_API_URL=http://localhost:3101`
   (en Android, además, `adb reverse tcp:3101 tcp:3101`). **No lleva ninguna clave.**
+- Para entrar y pagar pasa por la web de la tienda. Para otra: `EXPO_PUBLIC_TIENDA_WEB=http://localhost:3100/s/{slug}`,
+  y en la API, `TIENDA_WEB` con lo mismo.
+- La sesión va en el llavero del teléfono. `../compartido/servidor/` no se importa nunca desde acá.
 - `ios/` y `android/` los genera Expo y no se versionan. Lo nativo se cambia en `app.json`.
 - Si CocoaPods falla por codificación: `export LANG=en_US.UTF-8`.
 - Las dependencias se agregan con `npx expo install`, que elige la versión que va con Expo.

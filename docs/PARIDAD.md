@@ -5,7 +5,8 @@
 decisión de producto: se pregunta.
 
 Última revisión: **2026-12-28**. «Sí» en la app quiere decir probado en el emulador de esa
-plataforma con comercios reales, no publicado.
+plataforma, no publicado. La etapa 2, con comercios reales; la 3, contra un NexoPOS, un ClubPay
+y un Mercado Pago simulados.
 
 | Función | Web | Android | iPhone | Etapa |
 |---|---|---|---|---|
@@ -18,24 +19,27 @@ plataforma con comercios reales, no publicado.
 | Página de campaña | Sí | Sí | Sí | 2 |
 | Comercio con cartel y sin tienda publicada | Sí | Sí | Sí | 2 |
 | Carrito por comercio | Sí, en el navegador | Sí, en el teléfono | Sí, en el teléfono | 2 |
-| «Lo que solés llevar» | Sí | Se muestra; lo llena la etapa 3 | Se muestra; lo llena la etapa 3 | 2 |
-| Comercio cerrado: encargar o bloquear | Sí | Avisa en el carrito | Avisa en el carrito | 2 |
+| «Lo que solés llevar» | Sí | Sí | Sí | 2 |
+| Comercio cerrado: encargar o bloquear | Sí | Sí | Sí | 2 |
 | Lector de códigos de barras | No corresponde | Sí | Falta con cámara de verdad | 2 |
 | Escribir el código a mano | No corresponde | Sí | Sí | 2 |
-| Abrir los enlaces `https` de la web | — | No | No | 3 |
-| Entrar con ClubPay | Hecho, apagado | No | No | 3 |
-| Checkout: retiro, reparto, correo, topes y `code` | Sí | No | No | 3 |
-| Mercado Pago y reintento | Sí | No | No | 3 |
-| Seguimiento del pedido | Sí | No | No | 3 |
-| Libreta: saldo, disponible, cierre | Sí | No | No | 3 |
-| Mis pedidos | Hecho, se prende con el login | No | No | 3 |
+| Abrir los enlaces `https` de la web | — | No | No | 5 |
+| Entrar con ClubPay | Sí; pedirlo en toda compra, apagado | Sí, igual | Sí, igual | 3 |
+| Checkout: retiro, reparto, correo, topes y `code` | Sí | Sí | Sí | 3 |
+| Mercado Pago y reintento | Sí | Sí | Sí | 3 |
+| Seguimiento del pedido | Sí | Sí | Sí | 3 |
+| Libreta: saldo, disponible, cierre | Sí | Sí | Sí | 3 |
+| Mis pedidos de un comercio | Sí, con sesión | Sí, con sesión | Sí, con sesión | 3 |
+| Mis pedidos de todos los comercios | No: cada tienda es un sitio aparte | Sí | Sí | 3 |
 | Avisos del pedido | No corresponde | No | No | 4 |
 | Emparejar otra pantalla | Sí | No corresponde | No corresponde | — |
 
 ## Diferencias a propósito
 
-- **El carrito de la app termina en un aviso** («Todavía no se puede mandar el pedido desde la
-  app») y el botón para hablar con el comercio. Se reemplaza en la etapa 3.
+- **«Mis pedidos» del inicio junta los comercios donde la persona entró desde ese teléfono.**
+  Los junta el teléfono, con una consulta por comercio. Ningún servidor los ve juntos (P3).
+- **Después de reintentar un pago, la app no muestra el rechazo anterior** por hasta 20 segundos:
+  dice que lo está confirmando. La web lo sigue mostrando hasta 15 segundos.
 - **El lector, dentro de una tienda, busca solo en esa tienda.** Desde el pueblo dice quién lo tiene.
 - **Un comercio que no aceptó aparecer en la página del pueblo** tampoco aparece en el inicio
   de la app: se llega por su enlace.

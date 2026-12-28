@@ -1,6 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { nexopos } from '@/lib/nexopos';
-import { sessionCookieName, sessionCookieOptions, sessionCookieValue } from '@/lib/session';
+import {
+  sellado,
+  sessionCookieName,
+  sessionCookieOptions,
+  sessionCookieValue,
+} from '@/lib/session';
+import { puenteALaApp } from '@/lib/puente';
 import { volverSeguro } from '@/lib/identidad';
 
 /**
@@ -53,6 +59,13 @@ const DESTINOS: Record<string, string> = {
   tienda: '/',
   libreta: '/libreta',
 };
+
+/** El `volver` que arma la app: `/app/ingreso?reto=<huella>`. En desarrollo, con `/s/<sub>`. */
+function retoDeLaApp(camino: string): string | null {
+  const m = /^(?:\/s\/[^/]+)?\/app\/ingreso\?reto=([A-Za-z0-9_-]{43})$/.exec(camino);
+  return m ? m[1] : null;
+}
+
 export async function GET(request: NextRequest, ctx: { params: Promise<{ sub: string }> }) {
   const { sub } = await ctx.params;
   const host = request.headers.get('host') ?? request.nextUrl.host;
@@ -71,6 +84,16 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ sub: st
   }
 
   const token = request.nextUrl.searchParams.get('t');
+
+  /*
+    Entró desde la app. El token no se canjea acá: se cierra para que solo lo pueda usar
+    ese teléfono, y lo canjea nuestra API cuando la app se lo lleva. Ver `cerrarIngreso`.
+  */
+  const reto = retoDeLaApp(camino);
+  if (reto) {
+    return puenteALaApp(token ? `entrar?codigo=${sellado.cerrarIngreso(token, reto)}` : 'entrar');
+  }
+
   const store = await nexopos.getStore(sub);
   if (!token || !store) return irA(raiz);
 

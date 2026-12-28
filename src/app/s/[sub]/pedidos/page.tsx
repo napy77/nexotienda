@@ -4,7 +4,9 @@ import { ChevronRight, ReceiptText } from 'lucide-react';
 import { nexopos } from '@/lib/nexopos';
 import { libretaDeLaSesion } from '@/lib/libreta';
 import { money } from '@/lib/format';
-import type { OrderPage, OrderSummary } from '@/lib/nexopos/types';
+import { estadoDe, fechaDelPedido } from '@compartido/pedido';
+import { TONO } from '@/components/tono';
+import type { OrderPage } from '@/lib/nexopos/types';
 import { EntrarConClubPay } from '@/components/EntrarConClubPay';
 import { LibretaBar } from '@/components/LibretaBar';
 import { StoreShell } from '@/components/StoreShell';
@@ -16,42 +18,6 @@ import { StoreShell } from '@/components/StoreShell';
  * aparato. Los de otros comercios no están y no pueden estar: la sesión es de esta
  * tienda, y nadie de este lado sabe que es la misma persona (P3).
  */
-
-const ESTADO: Record<string, string> = {
-  recibido: 'Esperando que lo acepten',
-  aceptado: 'En preparación',
-  listo: 'Listo',
-  en_camino: 'En camino',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-};
-
-function estadoDe(o: OrderSummary): { texto: string; tono: string } {
-  if (o.status === 'cancelado') return { texto: ESTADO.cancelado, tono: 'bg-neutral-200 text-neutral-700' };
-  // Mercado Pago sin pagar: el comercio todavía no lo recibió.
-  if (o.paymentMethod === 'online' && o.paymentStatus === 'pendiente') {
-    return { texto: 'Falta pagarlo', tono: 'bg-amber-100 text-amber-800' };
-  }
-  if (o.paymentMethod === 'online' && o.paymentStatus === 'rechazado') {
-    return { texto: 'El pago no salió', tono: 'bg-red-100 text-red-800' };
-  }
-  return {
-    // Un estado que no conocemos no se inventa: se dice que está en curso.
-    texto: ESTADO[o.status] ?? 'En curso',
-    tono: o.status === 'entregado' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800',
-  };
-}
-
-/** Con la zona escrita: el servidor corre en UTC y a la noche diría el día siguiente. */
-const fecha = (iso: string) =>
-  new Intl.DateTimeFormat('es-AR', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: 'America/Argentina/Cordoba',
-  }).format(new Date(iso));
 
 export default async function PedidosPage({
   params,
@@ -141,13 +107,13 @@ export default async function PedidosPage({
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-neutral-900">
-                      {fecha(o.createdAt)}
+                      {fechaDelPedido(o.createdAt)}
                     </span>
                     <span className="block truncate text-xs text-neutral-500">
                       {o.code} · {o.slotLabel}
                     </span>
                     <span
-                      className={`mt-1.5 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${e.tono}`}
+                      className={`mt-1.5 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${TONO[e.tono]}`}
                     >
                       {e.texto}
                     </span>

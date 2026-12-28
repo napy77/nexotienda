@@ -21,6 +21,8 @@ import { creditState } from '@/lib/credit';
 import { anotarComprados } from '@/lib/historial';
 import { openState, type OpenState } from '@/lib/horario';
 import { closedPolicy } from '@/lib/cerrado';
+import { envio, queFalta } from '@compartido/compra';
+import { PAYMENT_OPCION } from '@compartido/pedido';
 import {
   pideIdentificarse,
   urlIdentificarse,
@@ -33,36 +35,12 @@ import { placeOrderAction } from '@/app/actions';
 import { useCart } from './CartProvider';
 import { ContactButton } from './StoreShell';
 
-const PAYMENT_UI: Record<
-  PaymentMethod,
-  { label: string; hint: string; icon: typeof Banknote }
-> = {
-  efectivo_entrega: {
-    label: 'Al recibirlo o retirarlo',
-    hint: 'Pagás en mano, sin nada más',
-    icon: Banknote,
-  },
-  online: {
-    label: 'Pagar con Mercado Pago',
-    // "Con ClubPay, tarjeta o transferencia" era falso: online es Mercado Pago y nada
-    // más, y la transferencia es otro medio que confirma el comerciante.
-    hint: 'Te llevamos a Mercado Pago y volvés acá',
-    icon: CreditCard,
-  },
-  transferencia: {
-    label: 'Transferencia',
-    hint: 'Te pasamos el alias del comercio',
-    icon: Landmark,
-  },
-  cuenta_corriente: {
-    label: 'Anotar en la libreta',
-    hint: '',
-    icon: BookMarked,
-  },
+const PAYMENT_ICON: Record<PaymentMethod, typeof Banknote> = {
+  efectivo_entrega: Banknote,
+  online: CreditCard,
+  transferencia: Landmark,
+  cuenta_corriente: BookMarked,
 };
-
-/** La misma forma que acepta NexoPOS: `algo@algo.algo`. No prueba que exista. */
-const TIENE_FORMA_DE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Lo que la persona ya había cargado, guardado mientras va a identificarse a ClubPay.
@@ -161,9 +139,7 @@ export function Checkout({
   const abre = horario?.kind === 'cerrado' ? horario : null;
 
   const slot = store.slots.find((s) => s.id === slotId);
-  const freeShipping =
-    store.freeDeliveryOverCents !== undefined && cart.subtotalCents >= store.freeDeliveryOverCents;
-  const feeCents = slot?.kind === 'reparto' && !freeShipping ? (slot.feeCents ?? 0) : 0;
+  const { feeCents, bonificado: freeShipping } = envio(store, slot, cart.subtotalCents);
   const totalCents = cart.subtotalCents + feeCents;
 
   const credit = creditState(store, account, totalCents);
@@ -256,25 +232,12 @@ export function Checkout({
       setConfirmando(true);
       return;
     }
-    if (slot?.kind === 'reparto' && address.trim().length < 5) {
-      setError('Necesitamos la dirección para llevártelo.');
+    const falta = queFalta({ slotKind: slot?.kind, payment, address, name, phone, email });
+    if (falta) {
+      setError(falta);
       return;
     }
-    // El comercio necesita poder avisarte, **también con sesión**: el teléfono de la
-    // cuenta se precarga, pero puede no estar. Solo la libreta no lo pide, porque el
-    // comercio ya te tiene en su ficha.
     const vaALaLibreta = payment === 'cuenta_corriente';
-    if (!vaALaLibreta && (name.trim().length < 2 || phone.trim().length < 6)) {
-      setError('Dejanos tu nombre y un teléfono para poder avisarte.');
-      return;
-    }
-    // NexoPOS no frena un pedido por un correo mal escrito: lo descarta en silencio.
-    // Por eso se revisa acá, que es donde la persona lo puede arreglar.
-    const correo = email.trim();
-    if (!vaALaLibreta && correo && !TIENE_FORMA_DE_CORREO.test(correo)) {
-      setError('Revisá el correo, parece que le falta algo. Si no querés dejarlo, borralo.');
-      return;
-    }
     setConfirmando(false);
     start(async () => {
       const mandar = () => placeOrderAction(store.slug, {
@@ -286,7 +249,7 @@ export function Checkout({
         // Quién compra no se manda: lo pone el servidor, de la sesión.
         contact: vaALaLibreta
           ? undefined
-          : { name: name.trim(), phone: phone.trim(), email: correo || undefined },
+          : { name: name.trim(), phone: phone.trim(), email: email.trim() || undefined },
         // Lo que esta pantalla le mostró recién. No es para cobrar —eso lo calcula
         // NexoPOS— sino para que pueda avisar si no coincide.
         expectedTotalCents: totalCents,
@@ -506,8 +469,8 @@ export function Checkout({
           <h2 className="mb-3 text-sm font-bold text-neutral-900">¿Cómo pagás?</h2>
           <div className="space-y-2">
             {methods.map((m) => {
-              const ui = PAYMENT_UI[m];
-              const Icon = ui.icon;
+              const ui = PAYMENT_OPCION[m];
+              const Icon = PAYMENT_ICON[m];
               return (
                 <label
                   key={m}

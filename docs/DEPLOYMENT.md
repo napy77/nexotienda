@@ -54,9 +54,10 @@ arranca con datos de prueba**, que es el modo demo.
 | `NEXOPOS_KEY_PEDIDOS` | Escribe pedidos; no llega a ninguna cuenta |
 | `NEXOPOS_KEY_CUENTAS` | La sensible. Además pide la sesión del token de ClubPay. **De ella se deriva la firma de las sesiones**: cambiarla cierra todas las libretas abiertas |
 | `NEXOTIENDA_API_URL` | Vacía: la web lee el catálogo directo de NexoPOS. `http://127.0.0.1:3101`: lo lee de nuestra API. Ver «Pasar la web a la API propia» |
+| `TIENDA_WEB` | Opcional, de la API. A dónde vuelve la app después de pagar. Default `https://{slug}.nexotienda.app` |
 | `API_PORT` · `APP_VERSION_MINIMA` · `API_PUBLICA` | Opcionales, de la API. Default 3101, `0.0.0` y `https://api.nexotienda.app`. La segunda le pide actualizar a las apps más viejas; la tercera es con la que se arman los enlaces de las fotos |
 | `CLUBPAY_WEB_URL` | Opcional. A dónde se manda a identificarse (CR-0003). Default `https://www.clubpay.com.ar`. Se lee en cada request: no hace falta recompilar |
-| `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda` |
+| `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda-api nexotienda`: la app lo lee de la API |
 
 **Tres claves separadas por capacidad, no por comercio**: es un solo servidor que
 renderiza cualquier tienda. Ver DEC-003.

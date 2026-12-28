@@ -1,3 +1,5 @@
+import type { Tono } from '@compartido/pedido';
+
 /** Los colores de la web (Tailwind), con los nombres de lo que son. */
 export const c = {
   amarillo: '#ffe600',
@@ -22,4 +24,18 @@ export const c = {
   ambarClaro: '#fffbeb',
   ambarBorde: '#fcd34d',
   verde: '#10b981',
+  verdeFuerte: '#064e3b',
+  verdeClaro: '#ecfdf5',
+  verdeBorde: '#a7f3d0',
+  rojoClaro: '#fef2f2',
+  rojoBorde: '#fecaca',
 } as const;
+
+/** Las etiquetas de estado de los pedidos. */
+export const TONO: Record<Tono, { fondo: string; texto: string }> = {
+  gris: { fondo: '#e5e5e5', texto: '#262626' },
+  ambar: { fondo: '#fef3c7', texto: '#92400e' },
+  rojo: { fondo: '#fee2e2', texto: '#991b1b' },
+  verde: { fondo: '#d1fae5', texto: '#065f46' },
+  azul: { fondo: '#dbeafe', texto: '#1e40af' },
+};

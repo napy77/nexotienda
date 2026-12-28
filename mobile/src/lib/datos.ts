@@ -30,8 +30,10 @@ export function anduvo(quien: object) {
  *
  * También se piden de nuevo cuando la app vuelve al frente. Si no, alguien la abre a la
  * noche y lee "Abierto ahora" con el dato de la mañana.
+ *
+ * Sin clave todavía no se pide nada.
  */
-export function useDatos<T>(clave: string, pedir: () => Promise<T>) {
+export function useDatos<T>(clave: string | null, pedir: () => Promise<T>) {
   const [, repintar] = useReducer((n: number) => n + 1, 0);
   const enPantalla = useRef(true);
   const [falloEn, setFalloEn] = useState<string | null>(null);
@@ -42,6 +44,7 @@ export function useDatos<T>(clave: string, pedir: () => Promise<T>) {
   });
 
   const recargar = useCallback(async () => {
+    if (clave === null) return;
     try {
       memoria.set(clave, await actual.current());
       setFalloEn(null);
@@ -72,8 +75,8 @@ export function useDatos<T>(clave: string, pedir: () => Promise<T>) {
   }, [recargar, yo]);
 
   return {
-    datos: memoria.get(clave) as T | undefined,
-    fallo: falloEn === clave,
+    datos: (clave === null ? undefined : memoria.get(clave)) as T | undefined,
+    fallo: clave !== null && falloEn === clave,
     recargar,
   };
 }

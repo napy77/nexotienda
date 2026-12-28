@@ -1,21 +1,24 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Clock, Moon, ShoppingBag, Trash2 } from 'lucide-react-native';
+import { Moon, ShoppingBag, Trash2 } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { closedPolicy } from '@compartido/cerrado';
 import { money } from '@compartido/format';
 import { openState } from '@compartido/horario';
 import type { Store } from '@compartido/nexopos/types';
+import { Checkout } from '@/components/Checkout';
 import { ConTienda } from '@/components/ConTienda';
 import { Paso } from '@/components/Producto';
-import { Boton, Contacto } from '@/components/ui';
+import { BarraSesion } from '@/components/Sesion';
+import { Boton, Cargando, Contacto, Falla } from '@/components/ui';
 import { useCarrito } from '@/lib/carrito';
+import { useCuenta } from '@/lib/cuenta';
 import { c } from '@/lib/estilo';
 
 export default function PantallaCarrito() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   return (
-    <ConTienda slug={slug} titulo="Tu carrito" sinCarrito>
+    <ConTienda slug={slug} titulo="Tu pedido" sinCarrito>
       {(store) => <Carrito store={store} />}
     </ConTienda>
   );
@@ -24,6 +27,7 @@ export default function PantallaCarrito() {
 function Carrito({ store }: { store: Store }) {
   const router = useRouter();
   const carrito = useCarrito(store.slug);
+  const { cuenta, fallo, recargar } = useCuenta(store.slug);
 
   if (carrito.lines.length === 0) {
     return (
@@ -40,8 +44,13 @@ function Carrito({ store }: { store: Store }) {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14 }}>
-      <Cerrado store={store} />
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14 }}
+    >
+      <BarraSesion store={store} volver={`/s/${store.slug}/carrito`} />
+      <Bloqueado store={store} />
 
       <View style={s.tarjeta}>
         <Text style={s.comercio}>{store.name}</Text>
@@ -94,40 +103,23 @@ function Carrito({ store }: { store: Store }) {
         </View>
       </View>
 
-      {/* Etapa 3: acá va el pedido. */}
-      <View style={[s.tarjeta, { padding: 16, gap: 12 }]}>
-        <Text style={{ fontSize: 14, lineHeight: 20, color: c.texto2 }}>
-          Todavía no se puede mandar el pedido desde la app. Lo que pusiste queda guardado en este
-          teléfono.
-        </Text>
-        <Contacto store={store} />
-      </View>
+      {cuenta ? (
+        <Checkout store={store} cuenta={cuenta} />
+      ) : fallo ? (
+        <Falla recargar={recargar} />
+      ) : (
+        <Cargando />
+      )}
     </ScrollView>
   );
 }
 
-/** Lo mismo que dice la web: lo que se hace en el momento no se encarga con el comercio cerrado. */
-function Cerrado({ store }: { store: Store }) {
+/** Lo que se hace en el momento no se encarga con el comercio cerrado. Va antes que nada. */
+function Bloqueado({ store }: { store: Store }) {
   const carrito = useCarrito(store.slug);
   const estado = openState(store);
   const cierre = closedPolicy(estado, carrito.lines);
-  if (cierre.kind === 'libre' || estado.kind !== 'cerrado') return null;
-
-  if (cierre.kind === 'confirmar') {
-    return (
-      <View style={s.cerrado}>
-        <View style={s.cerradoTitulo}>
-          <Clock size={16} color={c.ambar} />
-          <Text style={s.cerradoNombre}>{store.name} está cerrado ahora</Text>
-        </View>
-        <Text style={s.cerradoTexto}>
-          {estado.abreEn ? `Abre ${estado.abreEn}` : 'Abre más tarde'}
-          {estado.abreLabel ? ` (${estado.abreLabel.toLowerCase()})` : ''}. Si lo dejás encargado, lo
-          van a ver al abrir.
-        </Text>
-      </View>
-    );
-  }
+  if (cierre.kind !== 'bloqueado' || estado.kind !== 'cerrado') return null;
 
   const { items } = cierre;
   const uno = items.length === 1;
@@ -146,6 +138,7 @@ function Cerrado({ store }: { store: Store }) {
           {uno ? 'Sacarlo' : 'Sacarlos'} y seguir con el resto
         </Boton>
       )}
+      <Contacto store={store} />
     </View>
   );
 }

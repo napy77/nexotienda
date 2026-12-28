@@ -33,8 +33,9 @@ Ver `DATABASE.md`.
 Al lado corre **nuestra API** (`backend/`, systemd, :3101), que lee el catálogo de NexoPOS y
 sale a internet en `api.nexotienda.app` para la app. La web la usa si está puesta
 `NEXOTIENDA_API_URL`; si no, lee de NexoPOS directo. Los dos caminos usan la misma
-traducción (`compartido/`). La app (`mobile/`, DEC-020) lee solo de esa API y usa las mismas reglas. Los pedidos y las cuentas van siempre directo. Ver
-`API_PROPIA.md`.
+traducción (`compartido/`). La app (`mobile/`, DEC-020) habla solo con esa API,
+también para entrar y comprar (DEC-021), y usa las mismas reglas. Los pedidos y las cuentas **de
+la web** van directo a NexoPOS. Ver `API_PROPIA.md`.
 
 NexoTienda **nunca** habla con ClubPay directamente. Ver `INTEGRATIONS.md`.
 
@@ -67,6 +68,7 @@ debe aparecer en nada que salga del repo.
 | `/s/[sub]/libreta` | Cuenta corriente con ese comercio |
 | `/s/[sub]/pedidos` | «Mis pedidos» con ese comercio, según la sesión |
 | `/s/[sub]/entrar` (route) | Canje del token de ClubPay → abre sesión de libreta |
+| `/s/[sub]/app/ingreso` · `/app/validado` · `/app/pedido/[code]` (routes) | Devuelven a la app a quien vuelve de ClubPay o de Mercado Pago |
 | `/s/[sub]/salir` (route, POST) | Cierra la sesión de libreta de ese comercio |
 | `/s/[sub]/vincular` (route) | **Solo desarrollo.** Simula el vínculo; 404 en producción |
 
@@ -112,7 +114,8 @@ que existan los webhooks de NexoPOS.
   y se canja del lado del servidor. Ver `INTEGRATIONS.md`.
 - La sesión es una cookie **`httpOnly`, por comercio**: `nt_lib_<slug>`, con
   `accountId`, `storeId`, nombre, `linkedAt` y vencimiento a 30 días. **Va firmada**
-  (HMAC, `src/lib/session.ts`): sin firma, vencida o de otro comercio, no vale.
+  (HMAC, `compartido/servidor/sesion.ts`): sin firma, vencida o de otro comercio, no vale.
+  En la app es la misma sesión, guardada en el llavero del teléfono.
 - **La cuenta de un pedido la pone el servidor, de la sesión.** `placeOrderAction` no
   acepta un `accountId` del navegador. Ver DEC-017.
 - **La sesión no tiene autoridad**: dice qué libreta es y nada más. Todo lo demás

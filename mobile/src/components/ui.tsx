@@ -2,10 +2,11 @@ import type { LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MessageCircle, Phone, RotateCcw, Search, X } from 'lucide-react-native';
-import { TextInput } from 'react-native';
+import { TextInput, type TextInputProps } from 'react-native';
 import { contactoDe } from '@compartido/contacto';
 import type { Store } from '@compartido/nexopos/types';
-import { c } from '@/lib/estilo';
+import type { Tono } from '@compartido/pedido';
+import { c, TONO } from '@/lib/estilo';
 
 export function Boton({
   children,
@@ -55,7 +56,7 @@ export function Aviso({
     <View style={s.aviso}>
       <Text style={s.avisoTitulo}>{titulo}</Text>
       {texto && <Text style={s.avisoTexto}>{texto}</Text>}
-      {children && <View style={{ marginTop: 16, alignItems: 'center' }}>{children}</View>}
+      {children && <View style={{ marginTop: 16, alignItems: 'center', gap: 12 }}>{children}</View>}
     </View>
   );
 }
@@ -84,12 +85,17 @@ export function Falla({ recargar }: { recargar: () => void }) {
 }
 
 /** Se ve lo último que se trajo, pero pudo cambiar: se dice. */
-export function SinActualizar({ recargar }: { recargar: () => void }) {
+export function SinActualizar({
+  recargar,
+  que = 'Los precios y el stock pueden haber cambiado.',
+}: {
+  recargar: () => void;
+  que?: string;
+}) {
   return (
     <Pressable accessibilityRole="button" onPress={recargar} style={s.franja}>
       <Text style={s.franjaTexto}>
-        No pudimos actualizar. Los precios y el stock pueden haber cambiado. Tocá para probar de
-        nuevo.
+        No pudimos actualizar. {que} Tocá para probar de nuevo.
       </Text>
     </Pressable>
   );
@@ -152,6 +158,64 @@ export function Buscador({
   );
 }
 
+/** Un botón que lleva a otra parte y comparte el renglón con otros. */
+export function Enlace({
+  icono: Icono,
+  texto,
+  onPress,
+}: {
+  icono: LucideIcon;
+  texto: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [s.enlace, pressed && { backgroundColor: c.gris2 }]}
+    >
+      <Icono size={18} color={c.negro} />
+      <Text style={{ fontSize: 14, fontWeight: '600', color: c.negro }}>{texto}</Text>
+    </Pressable>
+  );
+}
+
+export function Campo(props: TextInputProps) {
+  return (
+    <TextInput
+      placeholderTextColor={c.texto3}
+      accessibilityLabel={props.placeholder}
+      {...props}
+      style={s.campo}
+    />
+  );
+}
+
+export function Etiqueta({ texto, tono }: { texto: string; tono: Tono }) {
+  return (
+    <Text style={[s.etiqueta, { backgroundColor: TONO[tono].fondo, color: TONO[tono].texto }]}>
+      {texto}
+    </Text>
+  );
+}
+
+const PANEL = {
+  ambar: { fondo: c.ambarClaro, borde: c.ambarBorde },
+  azul: { fondo: c.azulClaro, borde: c.azulBorde },
+  rojo: { fondo: c.rojoClaro, borde: c.rojoBorde },
+  verde: { fondo: c.verdeClaro, borde: c.verdeBorde },
+  gris: { fondo: c.gris2, borde: c.borde },
+} satisfies Record<Tono, object>;
+
+/** Un recuadro de color con algo que decir en el medio de una pantalla. */
+export function Panel({ tono, children }: { tono: Tono; children: ReactNode }) {
+  return (
+    <View style={[s.panel, { backgroundColor: PANEL[tono].fondo, borderColor: PANEL[tono].borde }]}>
+      {children}
+    </View>
+  );
+}
+
 /** La salida cuando algo no cierra: que las dos personas hablen. */
 export function Contacto({ store }: { store: Pick<Store, 'name' | 'phone' | 'whatsapp'> }) {
   const contacto = contactoDe(store);
@@ -192,6 +256,38 @@ const s = StyleSheet.create({
   centro: { flex: 1, minHeight: 240, alignItems: 'center', justifyContent: 'center' },
   franja: { backgroundColor: c.ambarClaro, padding: 12, borderBottomWidth: 1, borderColor: c.ambarBorde },
   franjaTexto: { color: c.ambarFuerte, fontSize: 13, textAlign: 'center' },
+  enlace: {
+    flex: 1,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: c.borde,
+    backgroundColor: c.blanco,
+  },
+  campo: {
+    minHeight: 46,
+    borderWidth: 1,
+    borderColor: '#d4d4d4',
+    borderRadius: 8,
+    backgroundColor: c.blanco,
+    paddingHorizontal: 12,
+    fontSize: 16,
+    color: c.negro,
+  },
+  etiqueta: {
+    alignSelf: 'flex-start',
+    overflow: 'hidden',
+    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  panel: { gap: 10, borderRadius: 10, borderWidth: 1, padding: 14 },
   buscador: {
     flexDirection: 'row',
     alignItems: 'center',
