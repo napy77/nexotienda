@@ -221,11 +221,14 @@ echo "✔ Deploy completo · $(sudo -u "$APP_USER" git -C "$APP_DIR" rev-parse -
 echo
 
 # Un deploy que "termina bien" y deja el sitio caído es peor que uno que falla.
-LOCAL=$(curl -s -o /dev/null -m 10 -w "%{http_code}" -H "Host: supersol.${DOMAIN}" "http://127.0.0.1:${PORT}/" || echo "000")
+# supersol es de los datos de prueba: contra NexoPOS se mira el comercio piloto.
+PRUEBA=supersol
+grep -qE "^NEXOPOS_API_URL=.+" "$ENV_FILE" && PRUEBA=jure-hnos-srl
+LOCAL=$(curl -s -o /dev/null -m 10 -w "%{http_code}" -H "Host: ${PRUEBA}.${DOMAIN}" "http://127.0.0.1:${PORT}/" || echo "000")
 if [[ "$LOCAL" == "200" ]]; then
-  echo "  Comprobación: supersol.${DOMAIN} responde 200 desde la app."
+  echo "  Comprobación: ${PRUEBA}.${DOMAIN} responde 200 desde la app."
 else
-  echo "  ⚠ La app contestó ${LOCAL} para supersol.${DOMAIN}, no 200."
+  echo "  ⚠ La app contestó ${LOCAL} para ${PRUEBA}.${DOMAIN}, no 200."
   echo "    Revisar:  journalctl -u nexotienda -n 50 --no-pager"
 fi
 if grep -qE "^NEXOTIENDA_API_URL=.+" "$ENV_FILE"; then

@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 |---|---|
 | **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 hecha el 28/12, sin desplegar**: la API de lectura (`API_PROPIA.md`) y la web lista para usarla. Falta desplegar, comparar y prender `NEXOTIENDA_API_URL` (`DEPLOYMENT.md`). Sigue la etapa 2, la app |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app`. Falta prender `NEXOTIENDA_API_URL` en la web (`DEPLOYMENT.md`). Sigue la etapa 2, la app |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
@@ -110,9 +110,13 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **Next.js 16.5.3 y `/_next/image` apagado** (28/12). La 16.3.4 tenía fallas publicadas que
+  nos alcanzaban: ejecución remota por el optimizador de imágenes, que estaba abierto y
+  aceptaba cualquier sitio sin que lo usáramos, y cuelgue por Server Actions. **Sin
+  desplegar.** El deploy corre `npm ci`, que avisa las vulnerabilidades: hay que leerlo.
 - **API propia de lectura** (28/12, DEC-019). La tienda por los dos caminos da lo mismo en
-  11 pantallas contra un NexoPOS simulado; falta compararla con los comercios reales, en el
-  servidor. **Sin desplegar.**
+  11 pantallas contra un NexoPOS simulado; también con los datos reales de Jure y
+  Morrison, en el servidor. **Desplegada el 28/12**; la web todavía no lee de ella.
 - **Mis pedidos, validar correo o celular desde el checkout, pedidos sin pagar y clave de
   repetición** (28/12). Probado contra un NexoPOS simulado. **Desplegado el
   28/12.**
