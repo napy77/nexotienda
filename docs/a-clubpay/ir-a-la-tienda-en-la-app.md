@@ -1,6 +1,7 @@
 # «Ir a la tienda» abre la app de NexoTienda
 
 > **Para el equipo de ClubPay.** De NexoTienda, 29 de diciembre de 2026. Se manda tal cual.
+> Si les llegó una versión que hablaba de `/abrir`, esta la reemplaza.
 
 **Primero, gracias:** Germán probó en su teléfono, con la 1.15.0 de verdad, el ingreso desde
 NexoTienda. Anda de punta a punta.
@@ -16,16 +17,16 @@ si la app se lo llevara perdería el carrito, que está en el navegador.
 
 ## Qué pedimos
 
-Que «Ir a la tienda» use otro camino, `/abrir`:
+Que «Ir a la tienda» use la dirección de siempre del comercio, sin `/entrar`:
 
 ```
-https://<slug>.nexotienda.app/abrir?t=<token>
-https://<slug>.nexotienda.app/abrir?t=<token>&ir=libreta
+https://<slug>.nexotienda.app/?t=<token>
+https://<slug>.nexotienda.app/?t=<token>&ir=libreta
 ```
 
 - Con nuestra app instalada, abre la app con la persona ya identificada.
 - Sin la app, abre la web y hace lo mismo que `/entrar` hoy.
-- El token es el mismo: dos minutos, un solo uso.
+- El token es el mismo: 43 caracteres, dos minutos, un solo uso.
 
 **Es un cambio del servidor.** La `url` ya la arma `POST /me/merchants/:id/tienda`, así que no hace
 falta publicar otra versión de su app.
@@ -37,15 +38,13 @@ el botón.
 
 ## Cuándo
 
-**Después de que les avisemos que `/abrir` está publicado.** Antes daría una página de error.
+**Después de que les avisemos que está publicado.** Antes abre la tienda, pero sin identificar a la
+persona.
 
 ## Cómo probarlo
 
-`https://jure-hnos-srl.nexotienda.app/abrir`, sin token, tiene que llevar a la tienda de Jure. Con la
-app, tocar «Ir a la tienda» y ver arriba el nombre de la persona.
-
-Si la app todavía no se abre sola, en Android: Ajustes → Aplicaciones → NexoTienda → «Abrir de forma
-predeterminada», y activar `*.nexotienda.app`. Con la versión de Google Play no hace falta.
+Tocar «Ir a la tienda» y ver arriba el nombre de la persona, con la app y sin ella. La app se abre
+sola cuando está instalada desde Google Play.
 
 ## Qué necesitamos que contesten
 

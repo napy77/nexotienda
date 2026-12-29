@@ -72,6 +72,15 @@ export function urlValidar(clubpayWeb: string, paso: Validacion, volver: string)
   return u.toString();
 }
 
+/**
+ * El token de «Ir a la tienda» de ClubPay, que llega en la dirección de siempre del comercio:
+ * `jure.nexotienda.app/?t=…` (DEC-025). Se exige su forma exacta: esa dirección también se
+ * publica en redes, que le agregan sus propios parámetros.
+ */
+export function tokenDeClubPay(t: string | null): string | null {
+  return t && /^[A-Za-z0-9_-]{43}$/.test(t) ? t : null;
+}
+
 /** El paquete de la app de ClubPay en Android. */
 export const APP_DE_CLUBPAY = 'com.linware.clubpay';
 
@@ -110,7 +119,7 @@ export function volverSeguro(raw: string | null): string | null {
     // `/..//otro.com` se normaliza a `//otro.com`: se mira el resultado, no la entrada.
     if (u.pathname.startsWith('//')) return null;
     // `/entrar` mandando a `/entrar` sería un rulo: el token ya se usó.
-    if (/\/(?:entrar|abrir)\/?$/.test(u.pathname)) return null;
+    if (/\/entrar\/?$/.test(u.pathname)) return null;
     return u.pathname + u.search;
   } catch {
     return null;

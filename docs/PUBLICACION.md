@@ -67,10 +67,13 @@ APPLE_EQUIPO=XXXXXXXXXX        # el Team ID, de developer.apple.com → Membersh
 
 Se comprueba con `curl https://nexotienda.app/.well-known/assetlinks.json` y
 `curl https://nexotienda.app/.well-known/apple-app-site-association`. Sin cargar dan 404 y los
-enlaces abren la web, como siempre. La app abre `/`, `/abrir`, `/producto/…`, `/ofertas/…` y `/pedido/…`; el
+enlaces abren la web, como siempre. **Con esto, la app instalada desde Google Play se queda con los
+enlaces sola: nadie tiene que tocar los Ajustes.** La app abre `/`, `/producto/…`, `/ofertas/…` y `/pedido/…`; el
 resto queda en el navegador, porque es de quien entró por ahí.
 
-## El botón «Abrir en la app» de la web
+## Los enlaces para instalarla, en la web
+
+«Abrir en la app» ya se ve en la web. Los logos dicen «Próximamente» hasta cargar esto.
 
 **Recién cuando la app esté publicada para todos**, no en la prueba interna: a los demás, Google Play
 les da una página de error. En `/opt/nexotienda/.env`, y reiniciar:
@@ -80,8 +83,8 @@ APP_EN_PLAY=on
 APP_EN_APPSTORE=1234567890     # el número de la app: apps.apple.com/ar/app/…/id1234567890
 ```
 
-Van por separado: si sale primero la de Google, se prende solo esa. Al publicar hay que cambiar los
-botones de texto por los **logos oficiales** de cada tienda, que se bajan de sus páginas de marca.
+Van por separado: si sale primero la de Google, se prende solo esa. Al publicar conviene
+cambiar los dibujos por los **logos oficiales** de cada tienda, que se bajan de sus páginas de marca.
 
 ## Ficha
 

@@ -61,7 +61,7 @@ arranca con datos de prueba**, que es el modo demo.
 | `CLUBPAY_WEB_URL` | Opcional. A dónde se manda a identificarse (CR-0003). Default `https://www.clubpay.com.ar`. Se lee en cada request: no hace falta recompilar |
 | `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda-api nexotienda`: la app lo lee de la API |
 | `ANDROID_HUELLAS` · `APPLE_EQUIPO` | Opcionales, para que los enlaces de las tiendas abran la app. De dónde salen: `PUBLICACION.md`. Sin ellas abren la web. Alcanza con reiniciar |
-| `APP_EN_PLAY` · `APP_EN_APPSTORE` | Opcionales: `on` y el número de la app en la App Store. Prenden «Abrir en la app» en la web. **Recién con la app publicada para todos** (DEC-026). Alcanza con reiniciar |
+| `APP_EN_PLAY` · `APP_EN_APPSTORE` | Opcionales: `on` y el número de la app en la App Store. Cambian «Próximamente» por el enlace para instalarla. **Recién con la app publicada para todos** (DEC-026). Alcanza con reiniciar |
 
 **Tres claves separadas por capacidad, no por comercio**: es un solo servidor que
 renderiza cualquier tienda. Ver DEC-003.

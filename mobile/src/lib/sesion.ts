@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { ApiError } from '@compartido/api/cliente';
 import {
   APP_DE_CLUBPAY,
+  tokenDeClubPay,
   urlEnSuApp,
   urlIdentificarse,
   urlValidar,
@@ -168,17 +169,19 @@ export async function terminarIngreso(url: string): Promise<string | null> {
 let ultimoToken: string | null = null;
 
 /**
- * «Ir a la tienda» desde ClubPay: `https://<slug>.nexotienda.app/abrir?t=…`. Devuelve la pantalla,
- * o `null` si no es eso. La tienda se abre igual aunque el ingreso falle: para mirar no hace falta.
+ * «Ir a la tienda» desde ClubPay: la dirección de siempre del comercio, con el ingreso en `?t=`.
+ * Devuelve la pantalla, o `null` si es un enlace común. La tienda se abre igual aunque el ingreso
+ * falle: para mirar no hace falta.
  */
 export function llegarDeClubPay(url: string): string | null {
-  const m = /^https:\/\/([a-z0-9-]+)\.nexotienda\.app\/abrir\/?(?:\?([^#]*))?(?:#|$)/i.exec(url);
+  const m = /^https:\/\/([a-z0-9-]+)\.nexotienda\.app\/?\?([^#]*)/i.exec(url);
   if (!m) return null;
   const slug = m[1].toLowerCase();
-  const q = new URLSearchParams(m[2] ?? '');
-  const token = q.get('t');
+  const q = new URLSearchParams(m[2]);
+  const token = tokenDeClubPay(q.get('t'));
+  if (!token) return null;
   // El mismo enlace puede llegar dos veces, y el token sirve una.
-  if (token && token !== ultimoToken) {
+  if (token !== ultimoToken) {
     ultimoToken = token;
     void (async () => {
       const store = await api.getStore(slug).catch(() => null);

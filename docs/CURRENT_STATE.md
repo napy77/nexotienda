@@ -79,7 +79,7 @@ a NexoPOS la clave de identidad, desde el 15/01/2027. De lo anterior, nada pendi
 botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
 13/10 y el QR de vinculación está publicado. **Pedido del 29/12**, que su app abra `/app/entrar` y
 confirme con la huella (`a-clubpay/entrar-con-la-app.md`): hecho en su 1.15.0, con `/app/cuenta`.
-**Pedido nuevo:** que «Ir a la tienda» use `/abrir`, en `a-clubpay/ir-a-la-tienda-en-la-app.md`.
+**Pedido nuevo:** que «Ir a la tienda» use `/?t=`, en `a-clubpay/ir-a-la-tienda-en-la-app.md`.
 
 **Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
@@ -106,10 +106,12 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
-- **De ClubPay y de la web a la app** (29/12, DEC-025 y DEC-026). **Sin desplegar.** «Ir a la tienda»
-  de ClubPay va a poder abrir la app con la persona ya identificada, por un camino nuevo, `/abrir`:
-  falta que ellos cambien el enlace, **después** de nuestro despliegue. La web tiene «Abrir en la app»
-  y dónde bajarla, **apagado** hasta que la app esté publicada.
+- **De ClubPay y de la web a la app** (29/12, DEC-025 y DEC-026). «Ir a la tienda» de ClubPay va a
+  abrir la app con la persona ya identificada, con la dirección de siempre del comercio y `?t=`: falta
+  que ellos cambien el enlace. La web muestra «Abrir en la app» y los logos de las tiendas, en
+  «Próximamente» hasta publicar. **Sin desplegar.**
+- **Para que los enlaces abran la app sin tocar los Ajustes** falta la firma de Google Play: subirla a
+  la prueba interna y cargar `ANDROID_HUELLAS` (`PUBLICACION.md`).
 - **Entrar con la app de ClubPay** (29/12, DEC-024). La app de NexoTienda abre la de ClubPay si está
   instalada y sabe hacerlo; si no, el navegador. **Germán lo probó en su Android con ClubPay 1.15.0
   de verdad: entra y vuelve identificado.** Falta el iPhone: el 29/12 a las 13:40 la App Store de

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { tokenDeClubPay } from '@compartido/identidad';
 
 /**
  * Ruteo por subdominio.
@@ -67,7 +68,10 @@ export function proxy(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   if (url.pathname.startsWith('/s/')) return NextResponse.next();
-  url.pathname = `/s/${sub}${url.pathname === '/' ? '' : url.pathname}`;
+  // «Ir a la tienda» desde ClubPay: la dirección del comercio con el ingreso. Una página no puede
+  // abrir la sesión; lo hace `/entrar`, que vuelve a la tienda sin el token en la dirección.
+  const entra = url.pathname === '/' && tokenDeClubPay(url.searchParams.get('t'));
+  url.pathname = `/s/${sub}${entra ? '/entrar' : url.pathname === '/' ? '' : url.pathname}`;
   return NextResponse.rewrite(url);
 }
 

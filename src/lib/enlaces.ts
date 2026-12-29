@@ -12,7 +12,7 @@ const APP = 'app.nexotienda';
  * navegador, y si la app se los llevara, no podría entrar desde la web.
  * Van iguales en `mobile/app.json`.
  */
-const CAMINOS = ['/', '/abrir', '/producto/*', '/ofertas/*', '/pedido/*'];
+const CAMINOS = ['/', '/producto/*', '/ofertas/*', '/pedido/*'];
 
 const noEsta = () => new Response('No está.', { status: 404 });
 const json = (cuerpo: unknown) =>

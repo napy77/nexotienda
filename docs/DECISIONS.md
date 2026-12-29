@@ -419,26 +419,37 @@ una vez por comercio.
 
 **Afecta** NexoTienda y ClubPay.
 
-## DEC-025 — «Ir a la tienda» de ClubPay entra por `/abrir`, que sí es de la app
+## DEC-025 — Una sola dirección por comercio, también para llegar desde ClubPay
 
-**Fecha** 2026-12-29 · **Estado** construida; falta que ClubPay cambie el enlace · **Decidió** Germán (alcance); NexoTienda (técnica)
+**Fecha** 2026-12-29 · **Estado** construida; falta que ClubPay cambie el enlace · **Decidió** Germán
 
-**Decisión.** Ese botón manda a `/abrir?t=…`. Con la app, la abre con la persona ya identificada; sin
-la app, la web hace lo mismo que `/entrar`.
+**Decisión.** La dirección del comercio es `https://<slug>.nexotienda.app`, en WhatsApp, en redes y en
+ClubPay. Con la app instalada abre la app en su catálogo; sin ella, la web. ClubPay le agrega
+`?t=<token>` y la persona llega identificada.
 
-**Motivo.** `/entrar` no puede ser de la app (DEC-023): por ahí vuelve quien compra en la web.
+**Motivo.** El comercio publica una sola dirección y no tiene que saber nada más. ClubPay usa hoy
+`/entrar`, que no puede ser de la app (DEC-023): por ahí vuelve quien compra en la web.
 
-**Consecuencias.** La app le pasa el token a nuestra API sin el secreto de DEC-021. Ese secreto cuida
-lo que vuelve por `nexotienda://`, que cualquier app puede anotar; un enlace `https` comprobado solo
-lo abre la nuestra. Como en la web, el enlace alcanza para entrar: por eso dura dos minutos, sirve una
-vez y la pantalla dice de quién es la sesión.
+**Consecuencias.**
+- Reemplaza a `/abrir`, que existió unas horas y nadie llegó a usar.
+- Solo cuenta un `t` con la forma exacta del token: las redes agregan sus propios parámetros.
+- Quien ya entró en ese comercio desde la app sigue identificado 30 días. La primera vez entra al
+  comprar, porque la sesión es de cada comercio (P3).
+- La app le pasa el token a nuestra API sin el secreto de DEC-021. Ese secreto cuida lo que vuelve por
+  `nexotienda://`, que cualquier app puede anotar; un enlace `https` comprobado solo lo abre la
+  nuestra. Como en la web, el enlace alcanza para entrar: por eso dura dos minutos, sirve una vez y la
+  pantalla dice de quién es la sesión.
 
-## DEC-026 — La web ofrece la app recién cuando cualquiera la puede bajar
+## DEC-026 — La web ofrece abrir la app, y abajo dónde instalarla
 
-**Fecha** 2026-12-29 · **Estado** construida, apagada · **Decidió** Germán (el botón); NexoTienda (cuándo)
+**Fecha** 2026-12-29 · **Estado** construida · **Decidió** Germán
 
-La portada, las fichas y las ofertas llevan «Abrir en la app» y el enlace para bajarla. Se prende con
-`APP_EN_PLAY` y `APP_EN_APPSTORE`: antes, el cliente de un comercio real llegaría a una página de error.
+La portada, las fichas y las ofertas llevan «Abrir en la app» y los logos de Google Play y App Store.
+**Se ve siempre.** Mientras la app no esté publicada, los logos dicen «Próximamente» y no llevan a
+ningún lado: la página de una app sin publicar da error. `APP_EN_PLAY` y `APP_EN_APPSTORE` ponen los
+enlaces.
+- **Sin la app instalada**, el botón deja a la persona en la misma página, con un aviso. Con la app
+  publicada, la lleva a Google Play.
 - **No va en el carrito ni al pagar**: el carrito del navegador no pasa a la app.
 - **En iPhone la abre el cartel de Safari**, no un botón nuestro: daría error a quien no la tiene.
-- Google y Apple piden usar sus logos oficiales, y solo con la app publicada. Se suman ahí.
+  Aparece cuando la app esté en la App Store.

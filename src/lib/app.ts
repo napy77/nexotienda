@@ -1,6 +1,6 @@
 /**
- * Dónde se baja la app. **Sin cargar no se ofrece nada**: un botón a una app que todavía no
- * está publicada lleva a una página de error, y lo ven los clientes de comercios reales.
+ * Dónde se baja la app. Lo que no está cargado se muestra como «Próximamente» y sin enlace: la
+ * página de una app sin publicar da error, y lo verían los clientes de comercios reales.
  */
 const PAQUETE = 'app.nexotienda';
 const ROOT = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? 'nexotienda.app';
@@ -34,11 +34,14 @@ export function telefonoDe(userAgent: string): Telefono {
 /** La dirección de esta página, en su subdominio. */
 export const direccion = (sub: string, camino: string) => `https://${sub}.${ROOT}${camino}`;
 
+/** El aviso de que la app no está en este teléfono. Se muestra al llegar a él. */
+export const SIN_APP = 'sin-app';
+
 /**
- * Abre esta misma página en la app; si no está instalada, Google Play. Nombra a la app por su
+ * Abre esta misma página en la app; si no está instalada, `siNoEsta`. Nombra a la app por su
  * paquete, así que anda aunque Android todavía no le haya dado los enlaces de la tienda.
  */
-export function enlaceAndroid(url: string, play: string): string {
+export function enlaceAndroid(url: string, siNoEsta: string): string {
   const seguro = url.replace(/^https:/, 'intent:').replace(/#.*$/, '');
-  return `${seguro}#Intent;scheme=https;package=${PAQUETE};S.browser_fallback_url=${encodeURIComponent(play)};end`;
+  return `${seguro}#Intent;scheme=https;package=${PAQUETE};S.browser_fallback_url=${encodeURIComponent(siNoEsta)};end`;
 }

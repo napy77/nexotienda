@@ -1,3 +1,4 @@
+import { tokenDeClubPay } from '../../compartido/identidad';
 /** Las reglas que comparten la web y la app. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -40,4 +41,11 @@ test('del carrito no se puede pedir más de lo que hay', () => {
   assert.equal(cambiarCantidad([], de('c', { policy: 'stock', onHand: 0 }), 1).length, 0);
   for (let i = 0; i < 3; i++) lines = cambiarCantidad(lines, tres, -1);
   assert.deepEqual(lines.map((l) => l.product.id), ['b']);
+});
+
+test('en la dirección del comercio solo cuenta el token de ClubPay', () => {
+  assert.equal(tokenDeClubPay('A'.repeat(43)), 'A'.repeat(43));
+  for (const t of [null, '', 'promo', 'A'.repeat(42), 'A'.repeat(44), `${'A'.repeat(42)}/`]) {
+    assert.equal(tokenDeClubPay(t), null);
+  }
 });
