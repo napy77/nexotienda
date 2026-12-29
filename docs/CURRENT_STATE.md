@@ -77,8 +77,8 @@ pueblo de **Morrison**.
 `a-clubpay/cuenta-unica.md`: hecho; la página `/cuenta` está publicada. Falta que le den
 a NexoPOS la clave de identidad, desde el 15/01/2027. De lo anterior, nada pendiente: el
 botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
-13/10 y el QR de vinculación está publicado. **Pedido nuevo del 29/12:** que su app abra
-`/app/entrar` y confirme con la huella, en `a-clubpay/entrar-con-la-app.md`.
+13/10 y el QR de vinculación está publicado. **Pedido del 29/12**, que su app abra `/app/entrar` y
+confirme con la huella (`a-clubpay/entrar-con-la-app.md`): hecho en su 1.15.0, con `/app/cuenta`.
 
 **Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
@@ -108,8 +108,9 @@ resincronizó el 23/9 (CR-0001).
 - **Entrar con la app de ClubPay** (29/12, DEC-024). La app de NexoTienda abre la de ClubPay si está
   instalada y sabe hacerlo; si no, el navegador. Probado en el emulador de Android con un ClubPay
   **simulado**, también con el sistema cerrando la app en el medio. En iPhone se probó solo que sin
-  ClubPay siga por el navegador. **No se nota hasta que ClubPay
-  publique su parte**: `a-clubpay/entrar-con-la-app.md`.
+  ClubPay siga por el navegador. **ClubPay lo trae desde la 1.15.0**: el 29/12 a las 13:40 estaba en
+  Google Play; la App Store de Argentina todavía mostraba la 1.14.1. El archivo que lee el iPhone ya
+  está publicado y su servidor reconoce nuestro `volver`. **Falta probarlo en teléfonos de verdad.**
 - **La app, etapa 5** (29/12, DEC-023). Versión 1.0.0 instalable en Android, probada en el emulador
   contra los comercios reales, solo mirando. Página de privacidad, acceso a eliminar la cuenta y
   enlaces de las tiendas que abren la app. **Web desplegada el 29/12. Sin subir a las tiendas.**

@@ -125,7 +125,8 @@ B2B. Ver DEC-003 en `DECISIONS.md`.
 - **Mercado Pago**: el `returnUrl` es `https://<slug>.nexotienda.app/app/pedido/<code>`.
 - `PENDIENTE DE VALIDAR` con ClubPay de verdad: que conserve el `?reto=` del `volver`. Su código lo
   conserva; falta verlo en un ingreso real.
-- `PENDIENTE DE CLUBPAY`: que su app abra `/app/entrar` (`a-clubpay/entrar-con-la-app.md`).
+- La app de ClubPay abre `/app/entrar` y `/app/cuenta` **desde la 1.15.0**. Al terminar de validar no
+  vuelve sola: hay que tocar «Volver a <comercio>». `PENDIENTE DE VALIDAR` en teléfonos.
 
 ## 6. Emparejar dos pantallas (PC + teléfono)
 
