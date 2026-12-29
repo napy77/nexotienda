@@ -1,6 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-29** (etapa 5: publicación)
+Última revisión: **2026-12-29** (entrar con la app de ClubPay)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -77,7 +77,8 @@ pueblo de **Morrison**.
 `a-clubpay/cuenta-unica.md`: hecho; la página `/cuenta` está publicada. Falta que le den
 a NexoPOS la clave de identidad, desde el 15/01/2027. De lo anterior, nada pendiente: el
 botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
-13/10 y el QR de vinculación está publicado.
+13/10 y el QR de vinculación está publicado. **Pedido nuevo del 29/12:** que su app abra
+`/app/entrar` y confirme con la huella, en `a-clubpay/entrar-con-la-app.md`.
 
 **Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
@@ -104,9 +105,14 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **Entrar con la app de ClubPay** (29/12, DEC-024). La app de NexoTienda abre la de ClubPay si está
+  instalada y sabe hacerlo; si no, el navegador. Probado en el emulador de Android con un ClubPay
+  **simulado**, también con el sistema cerrando la app en el medio. En iPhone se probó solo que sin
+  ClubPay siga por el navegador. **No se nota hasta que ClubPay
+  publique su parte**: `a-clubpay/entrar-con-la-app.md`.
 - **La app, etapa 5** (29/12, DEC-023). Versión 1.0.0 instalable en Android, probada en el emulador
   contra los comercios reales, solo mirando. Página de privacidad, acceso a eliminar la cuenta y
-  enlaces de las tiendas que abren la app. **Sin desplegar ni subir a las tiendas.**
+  enlaces de las tiendas que abren la app. **Web desplegada el 29/12. Sin subir a las tiendas.**
 - **Avisos del pedido, etapa 4** (28/12, DEC-022). La API recibe los cambios de NexoPOS y le avisa al
   teléfono que sigue el pedido. Trae la primera base propia, solo para esto. **Desplegado y conectado
   con NexoPOS.** En Android llegó un aviso real, por Expo y Google, al emulador, con la app abierta y

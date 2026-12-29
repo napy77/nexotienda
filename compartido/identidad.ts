@@ -72,6 +72,17 @@ export function urlValidar(clubpayWeb: string, paso: Validacion, volver: string)
   return u.toString();
 }
 
+/** El paquete de la app de ClubPay en Android. */
+export const APP_DE_CLUBPAY = 'com.linware.clubpay';
+
+/**
+ * El mismo link, para la app de ClubPay: `/entrar` pasa a ser `/app/entrar`. Camino aparte, así
+ * su app no se lleva a quien está comprando en la web: volvería a otro navegador, sin el carrito.
+ */
+export function urlEnSuApp(url: string): string {
+  return url.replace(/^(https?:\/\/[^/]+)\//, '$1/app/');
+}
+
 /**
  * El `volver` que trae ClubPay de regreso, validado.
  *

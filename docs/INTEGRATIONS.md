@@ -113,14 +113,19 @@ B2B. Ver DEC-003 en `DECISIONS.md`.
 
 1. La app inventa un secreto y abre `${CLUBPAY_WEB_URL}/entrar?volver=` con
    `https://<slug>.nexotienda.app/app/ingreso?reto=<huella del secreto>`.
+   **Antes prueba la app de ClubPay**, con el mismo `volver` y el camino `/app/entrar`. Si no está o
+   no lo sabe abrir, sigue en el navegador (DEC-024).
 2. ClubPay vuelve a `/entrar?t=<token>&volver=/app/ingreso?reto=…`. La web **no canjea**: cifra el
    token atado a esa huella y abre `nexotienda://entrar?codigo=…`.
 3. La app manda el código y el secreto a `POST /v1/stores/:slug/session`. NexoPOS canjea el token.
 
 - **Volver sin entrar** lleva a `/app/ingreso`, sin token: la app queda como estaba.
-- **Validar el celular**: `/cuenta?paso=…&volver=https://<slug>.nexotienda.app/app/validado`.
+- **Validar el celular**: `/cuenta?paso=…&volver=https://<slug>.nexotienda.app/app/validado`. También
+  prueba antes la app, con `/app/cuenta`.
 - **Mercado Pago**: el `returnUrl` es `https://<slug>.nexotienda.app/app/pedido/<code>`.
-- `PENDIENTE DE VALIDAR` con ClubPay de verdad: que conserve el `?reto=` del `volver`.
+- `PENDIENTE DE VALIDAR` con ClubPay de verdad: que conserve el `?reto=` del `volver`. Su código lo
+  conserva; falta verlo en un ingreso real.
+- `PENDIENTE DE CLUBPAY`: que su app abra `/app/entrar` (`a-clubpay/entrar-con-la-app.md`).
 
 ## 6. Emparejar dos pantallas (PC + teléfono)
 

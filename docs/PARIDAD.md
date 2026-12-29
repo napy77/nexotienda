@@ -25,6 +25,7 @@ un Mercado Pago y un Expo simulados. En Android los avisos se probaron además c
 | Escribir el código a mano | No corresponde | Sí | Sí | 2 |
 | Abrir los enlaces `https` de la web | — | No | No | 5 |
 | Entrar con ClubPay | Sí; pedirlo en toda compra, apagado | Sí, igual | Sí, igual | 3 |
+| Entrar con la app de ClubPay y la huella | No: la web usa la página | Hecho; falta la versión nueva de ClubPay | Igual, sin probar | 5 |
 | Checkout: retiro, reparto, correo, topes y `code` | Sí | Sí | Sí | 3 |
 | Mercado Pago y reintento | Sí | Sí | Sí | 3 |
 | Seguimiento del pedido | Sí | Sí | Sí | 3 |

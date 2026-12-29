@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["OtraAppModule"] },
+  "android": { "modules": ["app.nexotienda.otraapp.OtraAppModule"] }
+}

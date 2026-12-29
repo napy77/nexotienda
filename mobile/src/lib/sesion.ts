@@ -4,7 +4,14 @@ import * as WebBrowser from 'expo-web-browser';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { ApiError } from '@compartido/api/cliente';
-import { urlIdentificarse, urlValidar, type Validacion } from '@compartido/identidad';
+import {
+  APP_DE_CLUBPAY,
+  urlEnSuApp,
+  urlIdentificarse,
+  urlValidar,
+  type Validacion,
+} from '@compartido/identidad';
+import { abrirEnSuApp } from '../../modules/otra-app';
 import { compra, enLaWeb } from './api';
 import { CLAVE_SESIONES, guardar, leer } from './guardado';
 import { abrirEnNavegador } from './navegador';
@@ -13,7 +20,7 @@ import { abrirEnNavegador } from './navegador';
  * Entrar con ClubPay, desde la app.
  *
  * **Se entra en cada comercio, como en la web**: no hay una sesión de NexoTienda. La app
- * abre ClubPay en el navegador del sistema —nunca ve la contraseña— y vuelve con un código
+ * abre ClubPay —su app si está, si no el navegador; nunca ve la contraseña— y vuelve con un código
  * que solo sirve junto con un secreto que no salió de este teléfono. Nuestra API lo cambia
  * por la sesión de ese comercio.
  */
@@ -94,8 +101,14 @@ async function leerEnCurso(): Promise<EnCurso | null> {
   }
 }
 
-/** En Android la vuelta llega como enlace (`+native-intent`); en iPhone, como respuesta. */
+/**
+ * Primero la app de ClubPay, que entra con la huella; si no se puede, el navegador.
+ *
+ * La vuelta llega como enlace (`+native-intent`), menos en el navegador del iPhone, que la da
+ * como respuesta.
+ */
 async function irYVolver(url: string) {
+  if (await abrirEnSuApp(urlEnSuApp(url), APP_DE_CLUBPAY).catch(() => false)) return;
   if (Platform.OS === 'android') {
     await abrirEnNavegador(url);
     return;

@@ -400,3 +400,21 @@ huella de la clave de desarrollo no se carga nunca: es pública, y con ella cual
 hacer una app que abra nuestros enlaces.
 
 **No hay página propia para borrar la cuenta**: la cuenta es de ClubPay y se borra allá.
+
+## DEC-024 — Para entrar, primero la app de ClubPay; si no está, el navegador
+
+**Fecha** 2026-12-29 · **Estado** nuestra parte construida; falta la de ClubPay · **Decidió** Germán
+
+**Decisión.** «Identificarme con ClubPay» abre la app de ClubPay, la persona confirma con la huella y
+vuelve, como Mercado Libre con Mercado Pago. Si no está instalada, o es una versión que no lo sabe
+hacer, se abre el navegador como hasta ahora.
+
+**Cómo.** Un enlace `https` de ClubPay, abierto **solo** en su app (`mobile/modules/otra-app`).
+- **No un esquema propio** (`clubpay://`): cualquier app lo puede anotar, y ahí se pone una contraseña.
+- **Con camino aparte**, `/app/entrar`: si su app se llevara `/entrar`, se llevaría también a quien
+  compra en la web, y podría volver a otro navegador sin el carrito.
+
+**Consecuencias.** La vuelta es la de siempre (DEC-021): pasa un instante por el navegador, y se entra
+una vez por comercio.
+
+**Afecta** NexoTienda y ClubPay.

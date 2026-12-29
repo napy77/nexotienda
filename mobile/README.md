@@ -19,7 +19,8 @@ npm run android           # necesita JAVA_HOME (17) y ANDROID_HOME
 - **Avisos**: sin `extra.eas.projectId` en `app.json` la app no los ofrece. Cómo se crean las
   credenciales: `../docs/DEPLOYMENT.md`. Para probar el recorrido sin ellas:
   `EXPO_PUBLIC_AVISO_DE_PRUEBA='ExponentPushToken[prueba]'`, solo en desarrollo.
-- `ios/` y `android/` los genera Expo y no se versionan. Lo nativo se cambia en `app.json`.
+- `ios/` y `android/` los genera Expo y no se versionan. Lo nativo se cambia en `app.json`. Lo único
+  nativo propio es `modules/otra-app`, que abre ClubPay en su app (DEC-024).
 - Si CocoaPods falla por codificación: `export LANG=en_US.UTF-8`.
 - Las dependencias se agregan con `npx expo install`, que elige la versión que va con Expo.
 - El simulador de iPhone no tiene cámara. En Android, la cámara virtual lee un código puesto con
