@@ -240,6 +240,30 @@ export interface Town {
   name: string;
   province: string | null;
   storeCount: number;
+  /** El centro del pueblo. Lo agrega nuestra API; sin esto el pueblo se elige de la lista. */
+  lat?: number;
+  lon?: number;
+  /** La foto ancha del pueblo. Pedida a NexoPOS (`a-nexopos/portada-del-pueblo.md`). */
+  bannerUrl?: string;
+  /** Las publicidades vigentes, en orden. Pedidas a NexoPOS. */
+  ads?: TownAd[];
+}
+
+/** Una publicidad paga en la página de un pueblo. Siempre se muestra diciendo que lo es. */
+export interface TownAd {
+  id: string;
+  imageUrl: string;
+  /** Qué dice la imagen, para quien no la ve. */
+  title: string;
+  /** El comercio al que lleva. Sin esto es un cartel y no se toca. */
+  storeSlug?: string;
+}
+
+/** Una campaña de un comercio del pueblo, con una muestra de sus productos. */
+export interface TownOffer {
+  storeSlug: string;
+  campaign: Campaign;
+  products: Product[];
 }
 
 export interface StoreRegion {

@@ -14,6 +14,7 @@ import type {
   ProductPage,
   Store,
   Town,
+  TownOffer,
   TownSearchResult,
 } from '../nexopos/types';
 
@@ -38,7 +39,10 @@ const e = encodeURIComponent;
  * una consulta mandando `id:<id>`, que la API solo acepta de ahí. Los dos puntos no pueden
  * estar en un slug, así que no se confunden.
  */
-export function clienteApi(base: string, { desdeElServidor = false } = {}): CatalogoPort {
+export function clienteApi(base: string, { desdeElServidor = false } = {}): CatalogoPort & {
+  /** Las ofertas de los comercios de un pueblo. No es de NexoPOS: las junta nuestra API. */
+  listTownOffers(townSlug: string): Promise<TownOffer[]>;
+} {
   const comercio = (cual: string) => `/v1/stores/${e(desdeElServidor ? `id:${cual}` : cual)}`;
 
   async function pedir<T>(path: string): Promise<T | null> {
@@ -73,6 +77,7 @@ export function clienteApi(base: string, { desdeElServidor = false } = {}): Cata
     getStore: (slug) => pedir<Store>(`/v1/stores/${e(slug)}`),
     listTownStores: (townSlug) => exigir<Store[]>(`/v1/towns/${e(townSlug)}/stores`),
     listTowns: () => exigir<Town[]>('/v1/towns'),
+    listTownOffers: (townSlug) => exigir<TownOffer[]>(`/v1/towns/${e(townSlug)}/offers`),
     searchTownByEan: (townSlug, ean) =>
       exigir<TownSearchResult>(`/v1/towns/${e(townSlug)}/search?ean=${e(ean)}`),
     searchTown: (townSlug, q) =>

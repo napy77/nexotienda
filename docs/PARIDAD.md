@@ -11,6 +11,8 @@ un Mercado Pago y un Expo simulados. En Android los avisos se probaron además c
 | Función | Web | Android | iPhone | Etapa |
 |---|---|---|---|---|
 | Elegir pueblo | No (es el subdominio) | Sí | Sí | 2 |
+| Encontrar el pueblo por la ubicación | No (es el subdominio) | Sí | Sí | — |
+| Inicio con rubros, logos, portada, ofertas y publicidades (DEC-027) | No todavía | Sí | Sí | — |
 | Inicio: comercios y buscador del pueblo | Sí | Sí | Sí | 2 |
 | Portada con campañas y estanterías | Sí | Sí | Sí | 2 |
 | Góndolas, subrubros y búsqueda | Sí | Sí | Sí | 2 |

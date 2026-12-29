@@ -453,3 +453,28 @@ enlaces.
 - **No va en el carrito ni al pagar**: el carrito del navegador no pasa a la app.
 - **En iPhone la abre el cartel de Safari**, no un botón nuestro: daría error a quien no la tiene.
   Aparece cuando la app esté en la App Store.
+
+## DEC-027 — El inicio de la app es una portada del pueblo, y se abre en el pueblo donde estás
+
+**Fecha** 2026-12-29 · **Estado** construida en la app · **Decidió** Germán
+
+**Decisión.** La primera vez, la app pide la ubicación y entra directo al pueblo. El inicio muestra
+los rubros con íconos, los comercios por su logo, una portada con las fotos de los comercios, las
+ofertas vigentes y lugar para publicidades. El buscador de existencias sigue arriba de todo.
+
+**Cambia** el énfasis de D11 («un buscador de existencias, no un marketplace»). Sigue en pie que están
+solo los comercios que aceptaron aparecer.
+
+**Cómo.**
+- **La ubicación no sale del teléfono.** La API manda dónde queda cada pueblo y la cuenta se hace ahí.
+  Se pide solo la aproximada. Sin permiso, o a más de 15 km de todo pueblo, se elige de la lista.
+- **Si después estás en otro pueblo, se ofrece**; no se cambia solo.
+- **Dónde queda cada pueblo** sale de Georef mientras NexoPOS no lo mande. Con dos localidades del
+  mismo nombre en la provincia no se elige ninguna.
+- **Los rubros se agrupan acá** (`compartido/rubros.ts`) a partir del texto de NexoPOS. Se muestran
+  solo los que hay. Lo que no se reconoce va a «Otros».
+- **Sin logo van las iniciales**, no un logo inventado.
+- **La portada del pueblo y las publicidades** esperan a NexoPOS
+  (`a-nexopos/portada-del-pueblo.md`). Mientras no vengan, no se ve ningún hueco.
+- **Una publicidad siempre dice que lo es** y es de un comercio del pueblo: `/privacidad` promete que
+  no hay publicidad de terceros.

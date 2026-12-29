@@ -1,3 +1,5 @@
+import { puebloCercano } from '../../compartido/cerca';
+import { rubroDe, rubrosDe } from '../../compartido/rubros';
 import { tokenDeClubPay } from '../../compartido/identidad';
 /** Las reglas que comparten la web y la app. */
 import assert from 'node:assert/strict';
@@ -48,4 +50,26 @@ test('en la dirección del comercio solo cuenta el token de ClubPay', () => {
   for (const t of [null, '', 'promo', 'A'.repeat(42), 'A'.repeat(44), `${'A'.repeat(42)}/`]) {
     assert.equal(tokenDeClubPay(t), null);
   }
+});
+
+test('el pueblo sale de la distancia, y lejos de todos no se adivina', () => {
+  const morrison = { slug: 'morrison', lat: -32.593, lon: -62.833 };
+  const bellVille = { slug: 'bell-ville', lat: -32.626, lon: -62.689 };
+  const sinDato: { slug: string; lat?: number; lon?: number } = { slug: 'sin-dato' };
+  const towns = [bellVille, sinDato, morrison];
+  assert.equal(puebloCercano(towns, { lat: -32.6, lon: -62.82 })?.slug, 'morrison');
+  assert.equal(puebloCercano(towns, { lat: -32.62, lon: -62.7 })?.slug, 'bell-ville');
+  assert.equal(puebloCercano(towns, { lat: -34.55, lon: -58.48 }), null);
+  assert.equal(puebloCercano([sinDato], { lat: -32.6, lon: -62.82 }), null);
+});
+
+test('los rubros de NexoPOS se juntan en pocos grupos, y solo los que hay', () => {
+  for (const [texto, id] of [
+    ['Supermercado / Minimarket', 'super'], ['Almacén / Kiosco', 'almacen'], ['Farmacia', 'farmacia'],
+    ['Supermercado & Carnicería', 'super'], ['Ferretería', 'ferreteria'], ['Gomería', 'otros'], [null, 'otros'],
+  ] as const) assert.equal(rubroDe(texto).id, id, String(texto));
+  assert.deepEqual(
+    rubrosDe([{ category: 'Gomería' }, { category: 'Kiosco' }, { category: 'Súper' }]).map((r) => r.id),
+    ['super', 'almacen', 'otros'],
+  );
 });

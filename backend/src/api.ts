@@ -1,10 +1,11 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import type { CatalogoPort, Product } from '../../compartido/nexopos/types';
+import type { CatalogoPort, Product, Town } from '../../compartido/nexopos/types';
 import { recibirDeNexoPos, rutasDeAvisos, type OpcionesDeAvisos } from './avisos/rutas';
 import { rutasDeCompra, type OpcionesDeCompra } from './compra';
 import { noExiste, Rechazo } from './errores';
 import { freno, ipDeAfuera } from './freno';
 import { abrirFoto, porEnlace } from './imagenes';
+import { ofertasDelPueblo } from './ofertas';
 
 /** Un `?q=a&q=b` llega como arreglo: se toma como ausente. */
 const texto = (v: unknown, max = 200) =>
@@ -43,6 +44,8 @@ export function crearApi(
     busquedasPorMinuto?: number;
     /** Cómo se ve esta API desde internet. Para armar los enlaces de las fotos. */
     publica?: string;
+    /** Le agrega a cada pueblo dónde queda. */
+    ubicar?: (towns: Town[]) => Promise<Town[]>;
     /** Lo que hace falta para vender. Sin esto, la API solo lee. */
     compra?: OpcionesDeCompra;
     /** Los avisos al teléfono. Sin base no hay, y la app no los ofrece. */
@@ -115,13 +118,25 @@ export function crearApi(
   });
 
   v1.get('/towns', async (_req, res) => {
-    res.json(await catalogo.listTowns());
+    const towns = await catalogo.listTowns();
+    res.json(opciones.ubicar ? await opciones.ubicar(towns) : towns);
   });
 
   v1.get('/towns/:town/stores', async (req, res) => {
     const stores = await catalogo.listTownStores(clave(req, 'town', 'ese pueblo'));
     const f = fotos(req);
     res.json(f ? stores.map(f.store) : stores);
+  });
+
+  const ofertas = ofertasDelPueblo(catalogo);
+  v1.get('/towns/:town/offers', async (req, res) => {
+    const lista = await ofertas(clave(req, 'town', 'ese pueblo'));
+    const f = fotos(req);
+    res.json(
+      f
+        ? lista.map((o) => ({ ...o, products: o.products.map((p) => f.product(o.storeSlug, p)) }))
+        : lista,
+    );
   });
 
   v1.get('/towns/:town/search', buscar, async (req, res) => {

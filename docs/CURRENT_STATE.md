@@ -1,6 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-29** (entrar con la app de ClubPay)
+Última revisión: **2026-12-29** (el inicio nuevo de la app)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -106,10 +106,15 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **El inicio nuevo de la app** (29/12, DEC-027). Encuentra el pueblo por la ubicación, que no sale del
+  teléfono, y muestra rubros con íconos, comercios por su logo, portada, ofertas y lugar para
+  publicidades. La API suma `GET /towns/:pueblo/offers` y la ubicación de cada pueblo. La foto del
+  pueblo y las publicidades esperan a NexoPOS (`a-nexopos/portada-del-pueblo.md`). La página web del
+  pueblo sigue como estaba. **Sin desplegar**, y necesita una versión nueva de la app.
 - **De ClubPay y de la web a la app** (29/12, DEC-025 y DEC-026). «Ir a la tienda» de ClubPay va a
   abrir la app con la persona ya identificada, con la dirección de siempre del comercio y `?t=`: falta
   que ellos cambien el enlace. La web muestra «Abrir en la app» y los logos de las tiendas, en
-  «Próximamente» hasta publicar. **Sin desplegar.**
+  «Próximamente» hasta publicar. Desplegado el 29/12.
 - **Para que los enlaces abran la app sin tocar los Ajustes** falta la firma de Google Play: subirla a
   la prueba interna y cargar `ANDROID_HUELLAS` (`PUBLICACION.md`).
 - **Entrar con la app de ClubPay** (29/12, DEC-024). La app de NexoTienda abre la de ClubPay si está

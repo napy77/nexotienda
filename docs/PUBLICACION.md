@@ -126,7 +126,8 @@ Sin publicidad ni seguimiento. Todo viaja cifrado. Se puede pedir el borrado.
 | Compras | Sí, ligadas a la persona | Que funcione el pedido | Para comprar |
 | Identificador del teléfono (avisos) | Sí | Mandar avisos | Opcional |
 | Datos de pago | No: los toma Mercado Pago en su página | | |
-| Ubicación, contactos, fotos, uso de la app | No | | |
+| Ubicación | No: la app la usa en el teléfono para elegir el pueblo y no la manda a ningún lado. Google y Apple solo cuentan lo que sale del teléfono | | |
+| Contactos, fotos, uso de la app | No | | |
 
 **Para quien revisa la app**: hay que darle una cuenta de ClubPay de prueba y un comercio donde
 pueda pedir sin molestar a nadie. `PENDIENTE DE VALIDAR` con ClubPay y NexoPOS.

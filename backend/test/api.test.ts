@@ -5,6 +5,7 @@ import { after, before, test } from 'node:test';
 import { clienteApi } from '../../compartido/api/cliente';
 import { catalogoDeNexoPos } from '../../compartido/nexopos/catalogo';
 import { crearApi } from '../src/api';
+import { ubicador } from '../src/ubicacion';
 
 /** Un NexoPOS de mentira con la forma del real. `2` no publicó su tienda. */
 const store = (id: string, slug: string, publicada: boolean) => ({
@@ -113,6 +114,33 @@ test('desde afuera no se lee una tienda sin publicar, ni por slug ni por id', as
     assert.equal((await r.json()).code, 'no_existe', p);
   }
   assert.equal((await afuera('/v1/stores/jure/products')).status, 200);
+});
+
+test('las ofertas del pueblo salen de las campañas, con fotos por enlace', async () => {
+  const o = await (await afuera('/v1/towns/morrison/offers')).json();
+  assert.deepEqual(o.map((x: any) => [x.storeSlug, x.campaign.id, x.products.map((p: any) => p.id)]), [['jure', 'c', ['6']]]);
+});
+
+test('cada pueblo lleva su ubicación, y si Georef no contesta o duda va sin ella', async () => {
+  let veces = 0;
+  const georef = http.createServer((req, res) => {
+    veces++;
+    const nombre = new URL(req.url!, 'http://x').searchParams.get('nombre');
+    if (nombre === 'Caído') return void res.writeHead(500).end();
+    const uno = { nombre: 'MORRÍSON', centroide: { lat: -32.5, lon: -62.8 } };
+    const de = { Morrison: [uno, { ...uno, nombre: 'Morrison Norte' }], Doble: [{ ...uno, nombre: 'Doble' }, { ...uno, nombre: 'Doble' }] };
+    res.end(JSON.stringify({ localidades: de[nombre as 'Doble'] ?? [] }));
+  });
+  try {
+    const ubicar = ubicador({ base: await escuchar(georef) });
+    const town = (name: string) => ({ slug: name, name, province: 'Córdoba', storeCount: 1 });
+    const pueblos = ['Morrison', 'Doble', 'Caído', 'Nada'].map(town);
+    assert.deepEqual((await ubicar(pueblos)).map((t) => t.lat), [-32.5, undefined, undefined, undefined]);
+    await ubicar(pueblos);
+    assert.equal(veces, 4);
+  } finally {
+    georef.close();
+  }
 });
 
 test('una dirección rara no llega a NexoPOS', async () => {

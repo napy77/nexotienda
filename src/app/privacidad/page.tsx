@@ -76,7 +76,11 @@ export default function Privacidad() {
         <ul className="list-disc space-y-1 pl-5">
           <li>No vendemos tus datos.</li>
           <li>No mostramos publicidad de terceros ni usamos herramientas de seguimiento.</li>
-          <li>No accedemos a tus contactos, tu ubicación ni tus fotos.</li>
+          <li>No accedemos a tus contactos ni a tus fotos.</li>
+          <li>
+            No guardamos ni recibimos tu ubicación. Si le das permiso, la app la usa en tu teléfono para
+            saber en qué pueblo estás, y de ahí no sale.
+          </li>
           <li>Ningún comercio ve lo que comprás o debés en otro.</li>
         </ul>
       </Parte>

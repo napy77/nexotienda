@@ -9,8 +9,9 @@ guarda es para los avisos** (`DATABASE.md`).
 | Endpoint | Qué devuelve |
 |---|---|
 | `GET /hosts/:sub` | Si es un comercio, un pueblo o una dirección que se mudó |
-| `GET /towns` | Los pueblos con comercios para mostrar |
+| `GET /towns` | Los pueblos con comercios para mostrar, con `lat` y `lon` si se pudo ubicar (Georef, del Estado; se guarda en memoria) |
 | `GET /towns/:pueblo/stores` | Los comercios que aceptaron aparecer |
+| `GET /towns/:pueblo/offers` | Las campañas vigentes de esos comercios, con hasta 10 productos cada una. Se guarda un minuto |
 | `GET /towns/:pueblo/search?q=` | Quién tiene lo que se busca. Con `?ean=`, el código de barras exacto |
 | `GET /stores/:slug` | El comercio |
 | `GET /stores/:slug/logo` · `/banner` | La foto, cuando el comercio la subió |

@@ -6,6 +6,7 @@ import { crearApi } from './api';
 import { avisador } from './avisos/avisador';
 import { baseDeAvisos } from './avisos/base';
 import { correoDeExpo } from './avisos/expo';
+import { ubicador } from './ubicacion';
 
 const {
   NEXOPOS_API_URL,
@@ -72,6 +73,7 @@ const app = crearApi(
     appMinima: APP_VERSION_MINIMA,
     publica: API_PUBLICA,
     avisos: armarAvisos(),
+    ubicar: ubicador(),
     compra: {
       nexopos,
       sellado: selladoCon(NEXOPOS_KEY_CUENTAS),
