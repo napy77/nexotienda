@@ -243,9 +243,9 @@ export interface Town {
   /** El centro del pueblo. Lo agrega nuestra API; sin esto el pueblo se elige de la lista. */
   lat?: number;
   lon?: number;
-  /** La foto ancha del pueblo. Pedida a NexoPOS (`a-nexopos/portada-del-pueblo.md`). */
+  /** La foto ancha del pueblo. Se carga en Nexo B2B y llega por NexoPOS. */
   bannerUrl?: string;
-  /** Las publicidades vigentes, en orden. Pedidas a NexoPOS. */
+  /** Las publicidades vigentes, en orden. También de Nexo B2B. */
   ads?: TownAd[];
 }
 
@@ -253,9 +253,9 @@ export interface Town {
 export interface TownAd {
   id: string;
   imageUrl: string;
-  /** Qué dice la imagen, para quien no la ve. */
-  title: string;
-  /** El comercio al que lleva. Sin esto es un cartel y no se toca. */
+  /** Qué dice la imagen, para quien no la ve. Puede faltar. */
+  title?: string;
+  /** El comercio al que lleva. Sin esto es un cartel y no se toca. Pudo haber cerrado su tienda. */
   storeSlug?: string;
 }
 

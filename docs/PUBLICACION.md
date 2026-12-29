@@ -35,10 +35,11 @@ que desinstalarla.
 
 Para Google Play:
 
-1. Una sola vez, el archivo de Firebase, que no está en el repo:
+1. El archivo de Firebase, que no está en el repo. Ya está cargado en Expo desde el 29/12:
    `npx eas-cli env:create --environment production --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility sensitive`
-2. `cd mobile && npx eas-cli build -p android --profile production`. La primera vez ofrece crear la
-   firma: decir que sí. Queda guardada en Expo.
+2. `cd mobile && npx eas-cli build -p android --profile production`. La
+   firma es propia de NexoTienda, se creó el 29/12 y está guardada en Expo. Si se perdiera, Google
+   deja cambiarla: es la de carga, no la definitiva.
 3. En Play Console, crear la app «NexoTienda», gratuita, y subir el `.aab` a **Prueba interna**.
 4. En **Integridad de la app → Firma de apps**, copiar la huella SHA-256 de la clave **de firma de
    la app** y cargarla en `ANDROID_HUELLAS` (abajo).
@@ -131,6 +132,9 @@ Sin publicidad ni seguimiento. Todo viaja cifrado. Se puede pedir el borrado.
 
 **Para quien revisa la app**: hay que darle una cuenta de ClubPay de prueba y un comercio donde
 pueda pedir sin molestar a nadie. `PENDIENTE DE VALIDAR` con ClubPay y NexoPOS.
+
+**Anuncios**: hoy, contestar que no tiene. Cuando salga la primera publicidad paga, cambiarlo en las dos
+tiendas.
 
 **Público**: mayores de 18. **Clasificación por edad**: contestar que hay comercios que venden
 alcohol.

@@ -472,9 +472,13 @@ solo los comercios que aceptaron aparecer.
 - **Dónde queda cada pueblo** sale de Georef mientras NexoPOS no lo mande. Con dos localidades del
   mismo nombre en la provincia no se elige ninguna.
 - **Los rubros se agrupan acá** (`compartido/rubros.ts`) a partir del texto de NexoPOS. Se muestran
-  solo los que hay. Lo que no se reconoce va a «Otros».
+  solo los que hay, y un comercio puede estar en más de uno. La lista la edita Nexo B2B, así que lo
+  que no se reconoce va a «Otros».
 - **Sin logo van las iniciales**, no un logo inventado.
-- **La portada del pueblo y las publicidades** esperan a NexoPOS
-  (`a-nexopos/portada-del-pueblo.md`). Mientras no vengan, no se ve ningún hueco.
-- **Una publicidad siempre dice que lo es** y es de un comercio del pueblo: `/privacidad` promete que
-  no hay publicidad de terceros.
+- **La foto del pueblo y las publicidades se cargan en Nexo B2B**, que maneja los pueblos, los slugs y
+  las altas, y vende las publicidades. Llegan por NexoPOS, como todo (DEC-003). Pedido en
+  `a-nexob2b/portada-y-publicidades-del-pueblo.md` y `a-nexopos/portada-del-pueblo.md`. Mientras no
+  vengan, no se ve ningún hueco.
+- **Una publicidad siempre dice que lo es**, y no cambia el orden de los comercios ni de la búsqueda.
+  Antes de la primera hay que declararla en las tiendas de apps y revisar `/privacidad`, que hoy
+  promete que no hay publicidad de terceros.

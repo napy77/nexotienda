@@ -81,7 +81,11 @@ botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS
 confirme con la huella (`a-clubpay/entrar-con-la-app.md`): hecho en su 1.15.0, con `/app/cuenta`.
 **Pedido nuevo:** que «Ir a la tienda» use `/?t=`, en `a-clubpay/ir-a-la-tienda-en-la-app.md`.
 
-**Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
+**Nexo B2B**: la foto, la ubicación y las publicidades de cada pueblo
+(`a-nexob2b/portada-y-publicidades-del-pueblo.md`), que NexoPOS nos pasa en `GET /v1/towns`. Los dos lo
+tienen **hecho y sin desplegar** (29/12). De este lado no hay que tocar nada para recibirlo.
+**Las publicidades esperan nuestro aviso**: Nexo B2B no prende la primera hasta que confirmemos que se
+declararon en Google Play y la App Store y que se ajustó `/privacidad`. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
 
 ## Problemas conocidos
@@ -109,8 +113,9 @@ resincronizó el 23/9 (CR-0001).
 - **El inicio nuevo de la app** (29/12, DEC-027). Encuentra el pueblo por la ubicación, que no sale del
   teléfono, y muestra rubros con íconos, comercios por su logo, portada, ofertas y lugar para
   publicidades. La API suma `GET /towns/:pueblo/offers` y la ubicación de cada pueblo. La foto del
-  pueblo y las publicidades esperan a NexoPOS (`a-nexopos/portada-del-pueblo.md`). La página web del
-  pueblo sigue como estaba. **Sin desplegar**, y necesita una versión nueva de la app.
+  pueblo y las publicidades se cargan en Nexo B2B y llegan por NexoPOS: falta que lo desplieguen. La
+  página web del pueblo sigue como estaba. API desplegada el 29/12 (`f177dd9`); la app, en la
+  versión para la prueba interna de Google Play.
 - **De ClubPay y de la web a la app** (29/12, DEC-025 y DEC-026). «Ir a la tienda» de ClubPay va a
   abrir la app con la persona ya identificada, con la dirección de siempre del comercio y `?t=`: falta
   que ellos cambien el enlace. La web muestra «Abrir en la app» y los logos de las tiendas, en

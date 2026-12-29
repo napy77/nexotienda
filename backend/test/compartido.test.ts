@@ -1,5 +1,5 @@
 import { puebloCercano } from '../../compartido/cerca';
-import { rubroDe, rubrosDe } from '../../compartido/rubros';
+import { rubrosDe, rubrosQueHay } from '../../compartido/rubros';
 import { tokenDeClubPay } from '../../compartido/identidad';
 /** Las reglas que comparten la web y la app. */
 import assert from 'node:assert/strict';
@@ -64,12 +64,17 @@ test('el pueblo sale de la distancia, y lejos de todos no se adivina', () => {
 });
 
 test('los rubros de NexoPOS se juntan en pocos grupos, y solo los que hay', () => {
-  for (const [texto, id] of [
-    ['Supermercado / Minimarket', 'super'], ['Almacén / Kiosco', 'almacen'], ['Farmacia', 'farmacia'],
-    ['Supermercado & Carnicería', 'super'], ['Ferretería', 'ferreteria'], ['Gomería', 'otros'], [null, 'otros'],
-  ] as const) assert.equal(rubroDe(texto).id, id, String(texto));
+  for (const [texto, ...ids] of [
+    // La lista de Nexo B2B.
+    ['Almacén / Kiosco', 'almacen'], ['Restaurante / Bar', 'comida'], ['Supermercado / Minimarket', 'super'],
+    ['Ferretería', 'ferreteria'], ['Farmacia / Perfumería', 'farmacia'], ['Indumentaria', 'ropa'],
+    ['Electrónica', 'tecnologia'], ['Librería / Papelería', 'libreria'], ['Juguetería', 'jugueteria'], ['Otro', 'otros'],
+    // Y lo que puede venir igual.
+    ['Supermercado & Carnicería', 'super', 'carniceria'], ['Hogar y electrodomésticos', 'hogar'],
+    ['Comida para mascotas', 'mascotas'], ['Gomería', 'otros'], [null, 'otros'],
+  ]) assert.deepEqual(rubrosDe(texto).map((r) => r.id), ids, String(texto));
   assert.deepEqual(
-    rubrosDe([{ category: 'Gomería' }, { category: 'Kiosco' }, { category: 'Súper' }]).map((r) => r.id),
+    rubrosQueHay([{ category: 'Gomería' }, { category: 'Kiosco' }, { category: 'Súper' }]).map((r) => r.id),
     ['super', 'almacen', 'otros'],
   );
 });

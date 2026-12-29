@@ -16,6 +16,7 @@ import {
   Smartphone,
   Sofa,
   Store as IconoComercio,
+  ToyBrick,
   Utensils,
   Wine,
   type LucideIcon,
@@ -128,7 +129,7 @@ export function Publicidades({ ads }: { ads: TownAd[] }) {
       dibujar={(a, ancho) => (
         <Pressable
           accessibilityRole={a.storeSlug ? 'link' : 'image'}
-          accessibilityLabel={`Publicidad. ${a.title}`}
+          accessibilityLabel={['Publicidad', a.title].filter(Boolean).join('. ')}
           disabled={!a.storeSlug}
           onPress={() =>
             a.storeSlug && router.push({ pathname: '/s/[slug]', params: { slug: a.storeSlug } })
@@ -158,6 +159,7 @@ const ASPECTO: Record<RubroId, { Icono: LucideIcon; fondo: string; color: string
   ropa: { Icono: Shirt, fondo: '#cffafe', color: '#0e7490' },
   mascotas: { Icono: PawPrint, fondo: '#ecfccb', color: '#4d7c0f' },
   libreria: { Icono: BookOpen, fondo: '#dbeafe', color: '#1d4ed8' },
+  jugueteria: { Icono: ToyBrick, fondo: '#fee2e2', color: '#dc2626' },
   tecnologia: { Icono: Smartphone, fondo: '#e0f2fe', color: '#0369a1' },
   otros: { Icono: LayoutGrid, fondo: '#e5e5e5', color: '#404040' },
 };

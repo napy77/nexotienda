@@ -3,7 +3,7 @@ import { ChevronDown, MapPin, ReceiptText, ScanBarcode } from 'lucide-react-nati
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Town, TownSearchHit } from '@compartido/nexopos/types';
-import { rubrosDe } from '@compartido/rubros';
+import { rubrosQueHay } from '@compartido/rubros';
 import { GrillaDeLogos } from '@/components/Comercios';
 import { ElegirPueblo } from '@/components/ElegirPueblo';
 import { EnElPueblo } from '@/components/EnElPueblo';
@@ -237,7 +237,7 @@ function EnPueblo({ pueblo, onElegir }: { pueblo: Pueblo; onElegir: (p: Pueblo) 
       <View style={{ gap: 28, paddingTop: 16 }}>
         <Banner pueblo={pueblo.name} foto={este?.bannerUrl} stores={stores} />
         <Rubros
-          rubros={rubrosDe(stores)}
+          rubros={rubrosQueHay(stores)}
           onElegir={({ id, nombre }) =>
             router.push({ pathname: '/rubro', params: { pueblo: pueblo.slug, id, nombre } })
           }

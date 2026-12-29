@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
-import { rubroDe } from '@compartido/rubros';
+import { rubrosDe } from '@compartido/rubros';
 import { GrillaDeLogos } from '@/components/Comercios';
 import { Aviso, Cargando, Falla, SinActualizar } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -10,7 +10,7 @@ import { useDatos } from '@/lib/datos';
 export default function PantallaRubro() {
   const { pueblo, id, nombre } = useLocalSearchParams<{ pueblo: string; id: string; nombre: string }>();
   const { datos: stores, fallo, recargar } = useDatos(`pueblo:${pueblo}`, () => api.listTownStores(pueblo));
-  const son = stores?.filter((x) => rubroDe(x.category).id === id);
+  const son = stores?.filter((x) => rubrosDe(x.category).some((r) => r.id === id));
   return (
     <>
       <Stack.Screen options={{ title: nombre ?? '' }} />
