@@ -14,16 +14,37 @@ import { useGondola } from '@/lib/gondola';
 
 /** Una góndola con sus subrubros, o lo que se buscó. */
 export default function PantallaGondola() {
-  const { slug, p, q } = useLocalSearchParams<{ slug: string; p?: string; q?: string }>();
-  return <ConTienda slug={slug}>{(store) => <Gondola store={store} p={p} q={q} />}</ConTienda>;
+  // `s` repetido es el camino adentro de la góndola, como en la web.
+  const { slug, p, q, s: rama = [] } = useLocalSearchParams<{
+    slug: string;
+    p?: string;
+    q?: string;
+    s?: string | string[];
+  }>();
+  const ruta = [rama].flat().slice(0, 6);
+  return (
+    <ConTienda slug={slug}>
+      {(store) => <Gondola store={store} p={p} ruta={ruta} q={q} />}
+    </ConTienda>
+  );
 }
 
 type Donde = { pasillo?: string; ruta: string[]; q: string };
 
-function Gondola({ store, p, q = '' }: { store: Store; p?: string; q?: string }) {
+function Gondola({
+  store,
+  p,
+  ruta,
+  q = '',
+}: {
+  store: Store;
+  p?: string;
+  ruta: string[];
+  q?: string;
+}) {
   const { slug } = store;
   const { datos: pasillos = [] } = useDatos<Pasillo[]>(`pasillos:${slug}`, () => api.listPasillos(slug));
-  const [donde, setDonde] = useState<Donde>({ pasillo: p, ruta: [], q });
+  const [donde, setDonde] = useState<Donde>({ pasillo: p, ruta: p ? ruta : [], q });
   const [texto, setTexto] = useState(q);
   const { items, total, paso, seguir } = useGondola(slug, {
     pasillo: donde.pasillo,

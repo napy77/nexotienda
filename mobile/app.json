@@ -2,13 +2,17 @@
   "expo": {
     "name": "NexoTienda",
     "slug": "nexotienda",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "nexotienda",
     "icon": "./assets/icono.png",
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "app.nexotienda",
+      "associatedDomains": [
+        "applinks:nexotienda.app",
+        "applinks:*.nexotienda.app"
+      ],
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -22,7 +26,51 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/icono-frente.png",
         "backgroundColor": "#ffe600"
-      }
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
+              "path": ""
+            },
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
+              "pathPrefix": "/producto/"
+            },
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
+              "pathPrefix": "/ofertas/"
+            },
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
+              "pathPrefix": "/pedido/"
+            }
+          ]
+        }
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -46,7 +94,12 @@
         }
       ],
       "expo-font",
-      ["expo-secure-store", { "faceIDPermission": false }],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-web-browser",
       [
         "expo-notifications",
@@ -59,6 +112,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ece3dfe1-fe7f-4e72-8704-436b84e2b76c"
+      }
+    },
+    "owner": "napy77"
   }
 }

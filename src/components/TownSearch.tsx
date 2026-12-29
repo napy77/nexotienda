@@ -8,6 +8,7 @@ import type { Store, TownSearchHit } from '@/lib/nexopos/types';
 import { availabilityLabel } from '@compartido/disponibilidad';
 import { openLabel, openState } from '@/lib/horario';
 import { searchTownAction } from '@/app/actions';
+import { Legales } from './Legales';
 
 /**
  * La página del pueblo es un buscador de existencias, no un marketplace (D11).
@@ -206,6 +207,8 @@ export function TownSearch({
             ))}
           </ul>
         </section>
+
+        <Legales />
       </div>
     </div>
   );

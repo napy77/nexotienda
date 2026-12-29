@@ -60,6 +60,7 @@ arranca con datos de prueba**, que es el modo demo.
 | `EXPO_ACCESS_TOKEN` | Opcional. Solo si en Expo se activa la seguridad reforzada de los avisos |
 | `CLUBPAY_WEB_URL` | Opcional. A dónde se manda a identificarse (CR-0003). Default `https://www.clubpay.com.ar`. Se lee en cada request: no hace falta recompilar |
 | `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda-api nexotienda`: la app lo lee de la API |
+| `ANDROID_HUELLAS` · `APPLE_EQUIPO` | Opcionales, para que los enlaces de las tiendas abran la app. De dónde salen: `PUBLICACION.md`. Sin ellas abren la web. Alcanza con reiniciar |
 
 **Tres claves separadas por capacidad, no por comercio**: es un solo servidor que
 renderiza cualquier tienda. Ver DEC-003.
@@ -91,12 +92,13 @@ sudo bash /opt/nexotienda/deploy/instalar-avisos.sh
 Crea la base `nexotienda` con su usuario, genera el secreto y las tablas, y reinicia la API. Se puede
 repetir. Al final dice las dos variables que van en el `.env` del backend de **NexoPOS**.
 
-Para que salgan hacia los teléfonos falta el proyecto de Expo. Lo crea Germán, con las mismas cuentas
-que ClubPay:
+Para que salgan hacia los teléfonos hacen falta estas credenciales. **1 y 2 están hechas** (28/12), en
+las mismas cuentas que ClubPay; falta la 3:
 
 1. `cd mobile && npx eas-cli init`. Escribe el `projectId` en `app.json`; eso se commitea.
 2. **Android**: en Firebase, un proyecto con la app `app.nexotienda`. El `google-services.json` va en
-   `mobile/` (no se versiona) y la clave de FCM V1 se carga con `npx eas-cli credentials`.
+   `mobile/` (no se versiona) y la clave de FCM V1 se carga con `npx eas-cli credentials`. Para compilar
+   en EAS, que no ve ese archivo, falta subirlo como variable de tipo archivo `GOOGLE_SERVICES_JSON`.
 3. **iPhone**: la clave de avisos la crea `eas build` cuando la pregunta. Hay que decirle que sí.
 
 **Volver atrás**: vaciar `NEXOPOS_WEBHOOK_SECRET` y reiniciar `nexotienda-api`.

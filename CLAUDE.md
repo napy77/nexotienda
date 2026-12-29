@@ -89,6 +89,7 @@ está resumido en `docs/DECISIONS.md`.
 | Estructura, flujos, componentes | `docs/ARCHITECTURE.md` |
 | Datos, ids, ownership | `docs/DATABASE.md` |
 | Desplegar, servidores, TLS | `docs/DEPLOYMENT.md` |
+| Publicar la app en las tiendas | `docs/PUBLICACION.md` |
 | Mandarle algo a otro equipo | `docs/README.md` y la carpeta `a-<equipo>/` |
 
 ## Cómo se trabaja

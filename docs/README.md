@@ -17,6 +17,7 @@ que hay que actualizar cuando algo cambia.
 | [`INTEGRATIONS.md`](INTEGRATIONS.md) | Quién manda qué a quién |
 | [`DATABASE.md`](DATABASE.md) | Ids compartidos y de quién es cada dato |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Servidores, variables, TLS, rollback |
+| [`PUBLICACION.md`](PUBLICACION.md) | La app en Google Play y App Store: pasos, fichas y qué falta |
 | [`DECISIONS.md`](DECISIONS.md) | Por qué algo es como es, antes de cambiarlo |
 
 ## 2. La coordinación con los otros equipos

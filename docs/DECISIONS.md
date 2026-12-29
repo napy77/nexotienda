@@ -383,3 +383,20 @@ manda cada cambio y le avisamos a quien lo sigue. En la base no hay cuentas ni c
 |---|---|
 | Quién es dueño del `storefrontSlug` | `PENDIENTE DE VALIDAR`. ClubPay lo pide a Nexo B2B; hoy lo sirve NexoPOS |
 | QR de vinculación en el mostrador | Pedido a ClubPay. Ata **una ficha** a una persona, no un DNI — y por eso esquiva los clientes duplicados |
+
+---
+
+## DEC-023 — Los enlaces de la tienda abren la app, salvo los de quien está en el navegador
+
+**Fecha** 2026-12-29 · **Estado** vigente
+
+La app toma la portada, las fichas, las ofertas y los pedidos de `*.nexotienda.app`. No toma
+`/entrar`, `/salir`, `/carrito`, `/libreta`, `/pedidos` ni `/app/…`: son parte de una compra que
+empezó en el navegador, y si la app se los llevara, quien la tiene instalada no podría entrar
+desde la web.
+
+Los datos que prueban que la app es nuestra van por variable de entorno, no en el código. La
+huella de la clave de desarrollo no se carga nunca: es pública, y con ella cualquiera podría
+hacer una app que abra nuestros enlaces.
+
+**No hay página propia para borrar la cuenta**: la cuenta es de ClubPay y se borra allá.

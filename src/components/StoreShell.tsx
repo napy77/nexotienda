@@ -7,6 +7,7 @@ import { contactoDe } from '@compartido/contacto';
 import type { Store } from '@/lib/nexopos/types';
 import { CartDrawer } from './CartDrawer';
 import { CartProvider, useCart } from './CartProvider';
+import { Legales } from './Legales';
 
 function CartButton({ onOpen }: { onOpen: () => void }) {
   const cart = useCart();
@@ -140,6 +141,9 @@ export function StoreShell({
             {store.name} · {store.address}
           </p>
           <ContactButton store={store} />
+        </div>
+        <div className="mt-4">
+          <Legales />
         </div>
       </footer>
     </CartProvider>

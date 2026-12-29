@@ -6,6 +6,7 @@ import type { Portada, Product, Store } from '@compartido/nexopos/types';
 import { Chips } from '@/components/Chips';
 import { ConTienda } from '@/components/ConTienda';
 import { Estanteria } from '@/components/Estanteria';
+import { Legales } from '@/components/Legales';
 import { BarraSesion } from '@/components/Sesion';
 import { Encabezado, Ventajas } from '@/components/Tienda';
 import { Aviso, Buscador, Cargando, Contacto, Enlace, Falla, SinActualizar } from '@/components/ui';
@@ -110,6 +111,7 @@ function Tienda({ store }: { store: Store }) {
           {[store.name, store.address].filter(Boolean).join(' · ')}
         </Text>
         <Contacto store={store} />
+        <Legales />
       </View>
     </ScrollView>
   );

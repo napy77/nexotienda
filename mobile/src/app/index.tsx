@@ -1,4 +1,4 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { BadgeCheck, ReceiptText, ScanBarcode, Store as IconoComercio } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +6,7 @@ import { openLabel, openState } from '@compartido/horario';
 import type { Store, Town, TownSearchHit } from '@compartido/nexopos/types';
 import { ElegirPueblo } from '@/components/ElegirPueblo';
 import { EnElPueblo } from '@/components/EnElPueblo';
+import { Legales } from '@/components/Legales';
 import { Aviso, Boton, Buscador, Cargando, Enlace, Falla, SinActualizar } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDatos } from '@/lib/datos';
@@ -18,9 +19,16 @@ type Pueblo = Pick<Town, 'slug' | 'name'>;
 export default function Inicio() {
   // `undefined` es que todavía no se leyó; `null`, que no eligió ninguno.
   const [pueblo, setPueblo] = useState<Pueblo | null | undefined>();
+  // Los trae el enlace de un pueblo, `morrison.nexotienda.app` (`lib/enlaces.ts`).
+  const { slug, name } = useLocalSearchParams<{ slug?: string; name?: string }>();
   useEffect(() => {
-    void leer<Pueblo>(CLAVE_PUEBLO).then(setPueblo);
-  }, []);
+    if (slug && name) {
+      guardar(CLAVE_PUEBLO, { slug, name });
+      setPueblo({ slug, name });
+    } else {
+      void leer<Pueblo>(CLAVE_PUEBLO).then(setPueblo);
+    }
+  }, [slug, name]);
 
   if (pueblo === undefined) return <Cargando />;
   if (pueblo === null) {
@@ -28,9 +36,9 @@ export default function Inicio() {
       <>
         <Stack.Screen options={{ title: 'NexoTienda', headerRight: undefined }} />
         <ElegirPueblo
-          onElegir={({ slug, name }) => {
-            guardar(CLAVE_PUEBLO, { slug, name });
-            setPueblo({ slug, name });
+          onElegir={(p) => {
+            guardar(CLAVE_PUEBLO, { slug: p.slug, name: p.name });
+            setPueblo({ slug: p.slug, name: p.name });
           }}
         />
       </>
@@ -175,6 +183,7 @@ function EnPueblo({ pueblo }: { pueblo: Pueblo }) {
             <Comercio key={x.id} store={x} />
           ))}
         </View>
+        <Legales />
       </View>
     </ScrollView>
   );

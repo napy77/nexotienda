@@ -6,7 +6,7 @@ decisión de producto: se pregunta.
 
 Última revisión: **2026-12-28**. «Sí» en la app quiere decir probado en el emulador de esa
 plataforma, no publicado. La etapa 2, con comercios reales; la 3 y la 4, contra un NexoPOS, un ClubPay,
-un Mercado Pago y un Expo simulados.
+un Mercado Pago y un Expo simulados. En Android los avisos se probaron además con Expo y Google reales.
 
 | Función | Web | Android | iPhone | Etapa |
 |---|---|---|---|---|
@@ -31,7 +31,9 @@ un Mercado Pago y un Expo simulados.
 | Libreta: saldo, disponible, cierre | Sí | Sí | Sí | 3 |
 | Mis pedidos de un comercio | Sí, con sesión | Sí, con sesión | Sí, con sesión | 3 |
 | Mis pedidos de todos los comercios | No: cada tienda es un sitio aparte | Sí | Sí | 3 |
-| Avisos del pedido | No corresponde | Hecho; falta Expo | Hecho; falta Expo | 4 |
+| Avisos del pedido | No corresponde | Sí | Hecho; falta la clave de Apple | 4 |
+| Abrir la app desde un enlace de la tienda | No corresponde | Hecho; falta la firma de Play | Hecho; falta el Team ID | 5 |
+| Privacidad y eliminar la cuenta | Sí | Sí | Sí | 5 |
 | Emparejar otra pantalla | Sí | No corresponde | No corresponde | — |
 
 ## Diferencias a propósito
