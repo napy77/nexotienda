@@ -123,10 +123,12 @@ B2B. Ver DEC-003 en `DECISIONS.md`.
 - **Validar el celular**: `/cuenta?paso=…&volver=https://<slug>.nexotienda.app/app/validado`. También
   prueba antes la app, con `/app/cuenta`.
 - **Mercado Pago**: el `returnUrl` es `https://<slug>.nexotienda.app/app/pedido/<code>`.
-- `PENDIENTE DE VALIDAR` con ClubPay de verdad: que conserve el `?reto=` del `volver`. Su código lo
-  conserva; falta verlo en un ingreso real.
 - La app de ClubPay abre `/app/entrar` y `/app/cuenta` **desde la 1.15.0**. Al terminar de validar no
-  vuelve sola: hay que tocar «Volver a <comercio>». `PENDIENTE DE VALIDAR` en teléfonos.
+  vuelve sola: hay que tocar «Volver a <comercio>». El ingreso está probado en un Android de verdad
+  (29/12); falta el iPhone.
+- **Al revés, «Ir a la tienda» en ClubPay** (DEC-025): `https://<slug>.nexotienda.app/abrir?t=…`. La app
+  manda ese token a `POST /v1/stores/:slug/session`; sin la app, la web hace lo mismo que `/entrar`.
+  `PENDIENTE DE CLUBPAY`: hoy usa `/entrar` (`a-clubpay/ir-a-la-tienda-en-la-app.md`).
 
 ## 6. Emparejar dos pantallas (PC + teléfono)
 

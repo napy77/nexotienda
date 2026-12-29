@@ -5,6 +5,7 @@ import { ArrowLeft, Barcode, Sparkles } from 'lucide-react';
 import { nexopos } from '@/lib/nexopos';
 import { money } from '@/lib/format';
 import { AvailabilityNote } from '@/components/Availability';
+import { AbrirEnLaApp } from '@/components/AbrirEnLaApp';
 import { AddToCart } from '@/components/AddToCart';
 import { StoreShell } from '@/components/StoreShell';
 import { ProductGallery } from '@/components/ProductGallery';
@@ -42,7 +43,16 @@ export default async function ProductoPage({ params }: Props) {
   if (!product) notFound();
 
   return (
-    <StoreShell store={store}>
+    <StoreShell
+      store={store}
+      bleed={
+        <AbrirEnLaApp
+          sub={store.slug}
+          camino={`/producto/${encodeURIComponent(id)}`}
+          nombre={store.name}
+        />
+      }
+    >
       <Link
         href={`/s/${store.slug}`}
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 hover:text-neutral-900"

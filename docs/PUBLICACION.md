@@ -15,7 +15,8 @@ La etapa 5. Qué está hecho, qué hace Germán en cada tienda y los textos list
 | **Capturas de pantalla** | **Faltan.** Conviene una tienda con fotos cargadas, y permiso del comercio |
 | **Ícono definitivo** | **Falta.** El de ahora es provisorio |
 | **Entrar con Apple en `/entrar` de ClubPay** | **Falta confirmar.** Apple lo suele pedir si se entra con Google |
-| **Login y Mercado Pago de verdad, desde la app** | **Falta probar** |
+| Login de verdad, desde la app | Probado en Android el 29/12. Falta el iPhone |
+| **Mercado Pago de verdad, desde la app** | **Falta probar** |
 
 El login no se pide todavía (`TIENDA_PIDE_LOGIN`, desde el 15/1). Publicar antes sirve para la
 prueba interna, no para el público.
@@ -66,8 +67,21 @@ APPLE_EQUIPO=XXXXXXXXXX        # el Team ID, de developer.apple.com → Membersh
 
 Se comprueba con `curl https://nexotienda.app/.well-known/assetlinks.json` y
 `curl https://nexotienda.app/.well-known/apple-app-site-association`. Sin cargar dan 404 y los
-enlaces abren la web, como siempre. La app abre `/`, `/producto/…`, `/ofertas/…` y `/pedido/…`; el
+enlaces abren la web, como siempre. La app abre `/`, `/abrir`, `/producto/…`, `/ofertas/…` y `/pedido/…`; el
 resto queda en el navegador, porque es de quien entró por ahí.
+
+## El botón «Abrir en la app» de la web
+
+**Recién cuando la app esté publicada para todos**, no en la prueba interna: a los demás, Google Play
+les da una página de error. En `/opt/nexotienda/.env`, y reiniciar:
+
+```
+APP_EN_PLAY=on
+APP_EN_APPSTORE=1234567890     # el número de la app: apps.apple.com/ar/app/…/id1234567890
+```
+
+Van por separado: si sale primero la de Google, se prende solo esa. Al publicar hay que cambiar los
+botones de texto por los **logos oficiales** de cada tienda, que se bajan de sus páginas de marca.
 
 ## Ficha
 

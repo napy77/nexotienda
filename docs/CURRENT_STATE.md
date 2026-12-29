@@ -79,6 +79,7 @@ a NexoPOS la clave de identidad, desde el 15/01/2027. De lo anterior, nada pendi
 botón «Ir a la tienda» funciona de punta a punta, el slug se lo manda NexoPOS desde el
 13/10 y el QR de vinculación está publicado. **Pedido del 29/12**, que su app abra `/app/entrar` y
 confirme con la huella (`a-clubpay/entrar-con-la-app.md`): hecho en su 1.15.0, con `/app/cuenta`.
+**Pedido nuevo:** que «Ir a la tienda» use `/abrir`, en `a-clubpay/ir-a-la-tienda-en-la-app.md`.
 
 **Nexo B2B**: nada pendiente. La paginación de `/api/v1/fichas` se arregló y NexoPOS
 resincronizó el 23/9 (CR-0001).
@@ -105,12 +106,14 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **De ClubPay y de la web a la app** (29/12, DEC-025 y DEC-026). **Sin desplegar.** «Ir a la tienda»
+  de ClubPay va a poder abrir la app con la persona ya identificada, por un camino nuevo, `/abrir`:
+  falta que ellos cambien el enlace, **después** de nuestro despliegue. La web tiene «Abrir en la app»
+  y dónde bajarla, **apagado** hasta que la app esté publicada.
 - **Entrar con la app de ClubPay** (29/12, DEC-024). La app de NexoTienda abre la de ClubPay si está
-  instalada y sabe hacerlo; si no, el navegador. Probado en el emulador de Android con un ClubPay
-  **simulado**, también con el sistema cerrando la app en el medio. En iPhone se probó solo que sin
-  ClubPay siga por el navegador. **ClubPay lo trae desde la 1.15.0**: el 29/12 a las 13:40 estaba en
-  Google Play; la App Store de Argentina todavía mostraba la 1.14.1. El archivo que lee el iPhone ya
-  está publicado y su servidor reconoce nuestro `volver`. **Falta probarlo en teléfonos de verdad.**
+  instalada y sabe hacerlo; si no, el navegador. **Germán lo probó en su Android con ClubPay 1.15.0
+  de verdad: entra y vuelve identificado.** Falta el iPhone: el 29/12 a las 13:40 la App Store de
+  Argentina todavía mostraba la 1.14.1.
 - **La app, etapa 5** (29/12, DEC-023). Versión 1.0.0 instalable en Android, probada en el emulador
   contra los comercios reales, solo mirando. Página de privacidad, acceso a eliminar la cuenta y
   enlaces de las tiendas que abren la app. **Web desplegada el 29/12. Sin subir a las tiendas.**

@@ -403,7 +403,7 @@ hacer una app que abra nuestros enlaces.
 
 ## DEC-024 — Para entrar, primero la app de ClubPay; si no está, el navegador
 
-**Fecha** 2026-12-29 · **Estado** nuestra parte construida; falta la de ClubPay · **Decidió** Germán
+**Fecha** 2026-12-29 · **Estado** vigente; probada en un Android de verdad el 29/12 con ClubPay 1.15.0 · **Decidió** Germán
 
 **Decisión.** «Identificarme con ClubPay» abre la app de ClubPay, la persona confirma con la huella y
 vuelve, como Mercado Libre con Mercado Pago. Si no está instalada, o es una versión que no lo sabe
@@ -418,3 +418,27 @@ hacer, se abre el navegador como hasta ahora.
 una vez por comercio.
 
 **Afecta** NexoTienda y ClubPay.
+
+## DEC-025 — «Ir a la tienda» de ClubPay entra por `/abrir`, que sí es de la app
+
+**Fecha** 2026-12-29 · **Estado** construida; falta que ClubPay cambie el enlace · **Decidió** Germán (alcance); NexoTienda (técnica)
+
+**Decisión.** Ese botón manda a `/abrir?t=…`. Con la app, la abre con la persona ya identificada; sin
+la app, la web hace lo mismo que `/entrar`.
+
+**Motivo.** `/entrar` no puede ser de la app (DEC-023): por ahí vuelve quien compra en la web.
+
+**Consecuencias.** La app le pasa el token a nuestra API sin el secreto de DEC-021. Ese secreto cuida
+lo que vuelve por `nexotienda://`, que cualquier app puede anotar; un enlace `https` comprobado solo
+lo abre la nuestra. Como en la web, el enlace alcanza para entrar: por eso dura dos minutos, sirve una
+vez y la pantalla dice de quién es la sesión.
+
+## DEC-026 — La web ofrece la app recién cuando cualquiera la puede bajar
+
+**Fecha** 2026-12-29 · **Estado** construida, apagada · **Decidió** Germán (el botón); NexoTienda (cuándo)
+
+La portada, las fichas y las ofertas llevan «Abrir en la app» y el enlace para bajarla. Se prende con
+`APP_EN_PLAY` y `APP_EN_APPSTORE`: antes, el cliente de un comercio real llegaría a una página de error.
+- **No va en el carrito ni al pagar**: el carrito del navegador no pasa a la app.
+- **En iPhone la abre el cartel de Safari**, no un botón nuestro: daría error a quien no la tiene.
+- Google y Apple piden usar sus logos oficiales, y solo con la app publicada. Se suman ahí.

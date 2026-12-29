@@ -38,11 +38,9 @@ export function clienteCompra(base: string) {
     cuenta: (slug: string, sesion: string | null) =>
       pedir<CuentaEnTienda>(`/stores/${e(slug)}/account`, sesion),
 
-    abrirSesion: (slug: string, codigo: string, secreto: string) =>
-      pedir<{ sesion: string; displayName: string }>(`/stores/${e(slug)}/session`, null, {
-        codigo,
-        secreto,
-      }),
+    /** Con lo que trajo un ingreso que empezó en la app, o con el token de «Ir a la tienda». */
+    abrirSesion: (slug: string, prueba: { codigo: string; secreto: string } | { token: string }) =>
+      pedir<{ sesion: string; displayName: string }>(`/stores/${e(slug)}/session`, null, prueba),
 
     /** Un rechazo es una respuesta: viene con qué hacer. Lo demás se lanza. */
     async comprar(slug: string, sesion: string | null, pedido: PedidoNuevo): Promise<PlaceResult> {

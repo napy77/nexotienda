@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { nexopos } from '@/lib/nexopos';
+import { AbrirEnLaApp } from '@/components/AbrirEnLaApp';
 import { StoreShell } from '@/components/StoreShell';
 import { OfferGrid } from '@/components/OfferGrid';
 
@@ -45,7 +46,16 @@ export default async function OfertasPage({ params }: Props) {
   const enOferta = await nexopos.productsByIds(store.id, campaign.productIds);
 
   return (
-    <StoreShell store={store}>
+    <StoreShell
+      store={store}
+      bleed={
+        <AbrirEnLaApp
+          sub={store.slug}
+          camino={`/ofertas/${encodeURIComponent(campaignId)}`}
+          nombre={store.name}
+        />
+      }
+    >
       <Link
         href={`/s/${store.slug}`}
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 hover:text-neutral-900"

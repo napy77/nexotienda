@@ -32,7 +32,7 @@ La sesión va en `Authorization: Bearer <sesión>` y vale para **un** comercio. 
 
 | Endpoint | Sesión | Qué hace |
 |---|---|---|
-| `POST /stores/:slug/session` `{codigo, secreto}` | — | Canjea el ingreso por una sesión de 30 días |
+| `POST /stores/:slug/session` `{codigo, secreto}` o `{token}` | — | Canjea el ingreso por una sesión de 30 días. `{token}` es el de «Ir a la tienda» (DEC-025) |
 | `GET /stores/:slug/account` | Opcional | La cuenta en ese comercio, si la sesión se cerró, y si se pide login |
 | `POST /stores/:slug/orders` | Opcional | Hace el pedido. 201, o 409 con el motivo y el `code` de NexoPOS |
 | `GET /stores/:slug/orders?cursor=` | Obligatoria | Mis pedidos |

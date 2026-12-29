@@ -141,6 +141,17 @@ test('el ingreso solo lo abre quien lo pidió, y en la tienda que corresponde', 
   assert.equal((await pedir('/stores/jure/account', { sesion: r.json.sesion })).json.account.accountId, 'CLI-1');
 });
 
+test('«Ir a la tienda» de ClubPay entra con el token, solo en su tienda', async () => {
+  const entrar = (slug: string, token: unknown) => pedir(`/stores/${slug}/session`, { cuerpo: { token } });
+  for (const [slug, token] of [['delfin', 'token-de-1'], ['jure', 'inventado'], ['jure', '']] as const) {
+    assert.equal((await entrar(slug, token)).json.code, 'ingreso_vencido');
+  }
+  assert.equal((await entrar('jure', 'x'.repeat(201))).status, 400);
+  const r = await entrar('jure', 'token-de-1');
+  assert.equal(r.status, 201);
+  assert.equal((await pedir('/stores/jure/account', { sesion: r.json.sesion })).json.account.accountId, 'CLI-1');
+});
+
 test('la cuenta sale de la sesión y nunca de lo que manda la app', async () => {
   const ajeno = { accountId: 'CLI-9', storeId: '2' };
   assert.equal((await pedir('/stores/jure/orders', { cuerpo: pedido(ajeno) })).status, 201);

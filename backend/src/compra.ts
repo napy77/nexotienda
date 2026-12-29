@@ -142,10 +142,14 @@ export function rutasDeCompra(
   /** Lo que ClubPay le dio a la app, por la sesión de este comercio. */
   r.post('/stores/:store/session', freno(30), async (req, res) => {
     const store = await tienda(req);
-    const token = sellado.abrirIngreso(
-      texto(req.body?.codigo, 4_000) ?? '',
-      texto(req.body?.secreto, 200) ?? '',
-    );
+    // `token` a secas es el de «Ir a la tienda» de ClubPay, que la app recibe directo por un
+    // enlace que solo ella abre. El código es el de un ingreso que empezó en la app.
+    const token =
+      texto(req.body?.token, 200) ??
+      sellado.abrirIngreso(
+        texto(req.body?.codigo, 4_000) ?? '',
+        texto(req.body?.secreto, 200) ?? '',
+      );
     const sesion = token ? await nexopos.redeemLinkToken(token, store.id) : null;
     // No se distingue vencido, usado, ajeno o de otra tienda: decirlo le cuenta algo a
     // quien esté probando.

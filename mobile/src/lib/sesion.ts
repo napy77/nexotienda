@@ -12,7 +12,7 @@ import {
   type Validacion,
 } from '@compartido/identidad';
 import { abrirEnSuApp } from '../../modules/otra-app';
-import { compra, enLaWeb } from './api';
+import { api, compra, enLaWeb } from './api';
 import { CLAVE_SESIONES, guardar, leer } from './guardado';
 import { abrirEnNavegador } from './navegador';
 
@@ -159,14 +159,43 @@ export async function terminarIngreso(url: string): Promise<string | null> {
   await SecureStore.deleteItemAsync(EN_CURSO).catch(() => {});
   const codigo = /[?&]codigo=([A-Za-z0-9_-]+)/.exec(url)?.[1];
   // Sin código volvió sin entrar, o venía de validar algo.
-  if (codigo && enCurso.secreto) void canjear(enCurso, codigo);
+  if (codigo && enCurso.secreto) {
+    void canjear(enCurso.slug, enCurso.tienda, { codigo, secreto: enCurso.secreto });
+  }
   return enCurso.volver;
 }
 
-async function canjear({ slug, tienda, secreto }: EnCurso, codigo: string) {
+let ultimoToken: string | null = null;
+
+/**
+ * «Ir a la tienda» desde ClubPay: `https://<slug>.nexotienda.app/abrir?t=…`. Devuelve la pantalla,
+ * o `null` si no es eso. La tienda se abre igual aunque el ingreso falle: para mirar no hace falta.
+ */
+export function llegarDeClubPay(url: string): string | null {
+  const m = /^https:\/\/([a-z0-9-]+)\.nexotienda\.app\/abrir\/?(?:\?([^#]*))?(?:#|$)/i.exec(url);
+  if (!m) return null;
+  const slug = m[1].toLowerCase();
+  const q = new URLSearchParams(m[2] ?? '');
+  const token = q.get('t');
+  // El mismo enlace puede llegar dos veces, y el token sirve una.
+  if (token && token !== ultimoToken) {
+    ultimoToken = token;
+    void (async () => {
+      const store = await api.getStore(slug).catch(() => null);
+      await canjear(slug, store?.name ?? slug, { token });
+    })();
+  }
+  return q.get('ir') === 'libreta' ? `/s/${slug}/libreta` : `/s/${slug}`;
+}
+
+async function canjear(
+  slug: string,
+  tienda: string,
+  prueba: Parameters<typeof compra.abrirSesion>[1],
+) {
   poner({ abriendo: slug });
   try {
-    const r = await compra.abrirSesion(slug, codigo, secreto);
+    const r = await compra.abrirSesion(slug, prueba);
     await cargadas;
     await SecureStore.setItemAsync(enCaja(slug), r.sesion);
     const abiertas = [
@@ -178,6 +207,10 @@ async function canjear({ slug, tienda, secreto }: EnCurso, codigo: string) {
   } catch (err) {
     console.warn('[nexotienda] no se pudo abrir la sesión', err);
     const aviso = err instanceof ApiError && err.status === 401 ? 'vencio' : 'sin_conexion';
+    await cargadas;
+    // Android puede volver a dar el enlace con que se abrió la app, ya usado. Si la sesión sigue
+    // abierta no hay nada que avisar: la pantalla dice de quién es.
+    if ('token' in prueba && estado.abiertas.some((x) => x.slug === slug)) return;
     poner({ avisos: { ...estado.avisos, [slug]: aviso } });
   } finally {
     poner({ abriendo: null });

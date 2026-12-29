@@ -110,7 +110,7 @@ export function volverSeguro(raw: string | null): string | null {
     // `/..//otro.com` se normaliza a `//otro.com`: se mira el resultado, no la entrada.
     if (u.pathname.startsWith('//')) return null;
     // `/entrar` mandando a `/entrar` sería un rulo: el token ya se usó.
-    if (/\/entrar\/?$/.test(u.pathname)) return null;
+    if (/\/(?:entrar|abrir)\/?$/.test(u.pathname)) return null;
     return u.pathname + u.search;
   } catch {
     return null;

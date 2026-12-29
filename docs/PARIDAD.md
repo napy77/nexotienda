@@ -23,9 +23,10 @@ un Mercado Pago y un Expo simulados. En Android los avisos se probaron además c
 | Comercio cerrado: encargar o bloquear | Sí | Sí | Sí | 2 |
 | Lector de códigos de barras | No corresponde | Sí | Falta con cámara de verdad | 2 |
 | Escribir el código a mano | No corresponde | Sí | Sí | 2 |
-| Abrir los enlaces `https` de la web | — | No | No | 5 |
 | Entrar con ClubPay | Sí; pedirlo en toda compra, apagado | Sí, igual | Sí, igual | 3 |
-| Entrar con la app de ClubPay y la huella | No: la web usa la página | Hecho; falta la versión nueva de ClubPay | Igual, sin probar | 5 |
+| Entrar con la app de ClubPay y la huella | No: la web usa la página | Sí | Hecho; falta la 1.15.0 en la App Store | 5 |
+| «Ir a la tienda» desde ClubPay, ya identificado | Sí | Hecho; falta que ClubPay cambie el enlace | Igual, sin probar | 5 |
+| Ofrecer la app desde la web | Hecho, apagado hasta publicar | No corresponde | No corresponde | 5 |
 | Checkout: retiro, reparto, correo, topes y `code` | Sí | Sí | Sí | 3 |
 | Mercado Pago y reintento | Sí | Sí | Sí | 3 |
 | Seguimiento del pedido | Sí | Sí | Sí | 3 |

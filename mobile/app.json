@@ -49,6 +49,11 @@
             {
               "scheme": "https",
               "host": "*.nexotienda.app",
+              "path": "/abrir"
+            },
+            {
+              "scheme": "https",
+              "host": "*.nexotienda.app",
               "pathPrefix": "/producto/"
             },
             {

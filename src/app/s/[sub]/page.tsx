@@ -6,6 +6,7 @@ import { nexopos, type Portada } from '@/lib/nexopos';
 import { libretaDeLaSesion } from '@/lib/libreta';
 import { StoreBrowser } from '@/components/StoreBrowser';
 import { StoreHome } from '@/components/StoreHome';
+import { AbrirEnLaApp } from '@/components/AbrirEnLaApp';
 import { LibretaBar } from '@/components/LibretaBar';
 import { ContactButton, StoreShell } from '@/components/StoreShell';
 import { StoreHero } from '@/components/StoreHero';
@@ -91,7 +92,12 @@ export default async function SubdomainPage({ params, searchParams }: Props) {
 
   if (resolved.kind === 'town') {
     const stores = await nexopos.listTownStores(resolved.townSlug);
-    return <TownSearch townSlug={resolved.townSlug} townName={resolved.name} stores={stores} />;
+    return (
+      <>
+        <AbrirEnLaApp sub={sub} camino="/" nombre={resolved.name} />
+        <TownSearch townSlug={resolved.townSlug} townName={resolved.name} stores={stores} />
+      </>
+    );
   }
 
   const store = resolved.store;
@@ -169,8 +175,23 @@ export default async function SubdomainPage({ params, searchParams }: Props) {
 
   const arbol = arbolDe(pasillos.find((p) => p.id === pasilloId));
 
+  // La app abre la misma góndola o la misma búsqueda.
+  const q = new URLSearchParams();
+  if (pasilloId) q.set('p', pasilloId);
+  for (const s of ruta) q.append('s', s);
+  if (query) q.set('q', query);
+  const enLaApp = navegando ? `/?${q}` : '/';
+
   return (
-    <StoreShell store={store} bleed={<StoreHero store={store} coverUrl={store.bannerUrl} />}>
+    <StoreShell
+      store={store}
+      bleed={
+        <>
+          <AbrirEnLaApp sub={store.slug} camino={enLaApp} nombre={store.name} />
+          <StoreHero store={store} coverUrl={store.bannerUrl} />
+        </>
+      }
+    >
       <LibretaBar
         store={store}
         accountName={accountName}
