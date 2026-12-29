@@ -19,6 +19,9 @@ export function mirandoPedido(code: string | null) {
   aLaVista = code;
 }
 
+/** Si ese pedido está en pantalla. */
+export const seEstaMirando = (code: unknown) => aLaVista !== null && aLaVista === code;
+
 /** Volvió por el enlace. Si ese pedido es el que está abajo, alcanza con cerrar el navegador. */
 export function volvioDelPago(code: string): boolean {
   if (aLaVista !== code) return false;

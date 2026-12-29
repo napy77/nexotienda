@@ -6,7 +6,8 @@ Una aplicación **Next.js 16 (App Router)** que renderiza la tienda online de cu
 comercio de NexoPOS. **Un solo proceso sirve todas las tiendas**: no hay una instancia
 por comercio.
 
-**No tiene base de datos.** Todo el estado del negocio vive en NexoPOS y en ClubPay.
+**No tiene datos del negocio.** Viven en NexoPOS y en ClubPay. La única base es la de los avisos
+de la app, y la usa solo la API.
 Ver `DATABASE.md`.
 
 ## Componentes
@@ -103,7 +104,7 @@ catálogo entero (Delfín tiene ~7.000 productos).
 **Tiempo real.** No hay websockets. La pantalla del pedido sondea con `orderPulseAction`
 —una huella de cuatro campos— cada 15s, afloja a 45s tras cinco minutos quieta, no
 pregunta con la pestaña oculta y pregunta apenas vuelve. Es un parche declarado hasta
-que existan los webhooks de NexoPOS.
+que la web use los webhooks de NexoPOS. Hoy los recibe la API, para avisarle a la app (DEC-022).
 
 ## Autenticación
 

@@ -1,16 +1,28 @@
 # Datos: dónde viven y de quién son
 
-## NexoTienda no tiene base de datos
+## La base es solo para los avisos
 
-Verificado en el código: no hay ORM, ni cliente SQL, ni migraciones, ni dependencia de
-ningún motor, tampoco en `backend/`. La base propia que decidió el ADR-0005 se crea con los
-avisos (etapa 4), que es lo primero que hay para guardar. **NexoTienda no es dueña de ningún dato del negocio.** Lee de NexoPOS y
-escribe pedidos y pagos contra NexoPOS.
+**NexoTienda no es dueña de ningún dato del negocio.** Lee de NexoPOS y escribe pedidos y pagos
+contra NexoPOS. Es deliberado (DEC-002) y es lo que hace que la tienda sea desechable.
 
-Esto es deliberado (ver `DECISIONS.md`, DEC-002) y es lo que hace que la tienda sea
-desechable: se puede borrar el servidor entero y no se pierde nada.
+Lo único que guarda es **a qué teléfono avisarle de qué pedido** (DEC-022), en PostgreSQL: base
+`nexotienda`, usuario propio. La usa solo la API. Las tablas están en `backend/migrations/`.
 
-## Lo único que NexoTienda guarda
+| Tabla | Guarda | Se borra |
+|---|---|---|
+| `devices` | Un id al azar, la huella de su clave, la dirección de Expo, plataforma y versión | Al año sin usarse |
+| `order_follows` | Qué teléfono sigue qué código de pedido | 30 días después de terminado; 90 si no termina |
+| `webhook_events` | Id, tipo, código y hora de cada evento de NexoPOS | A los 30 días |
+| `notifications` | Qué estado ya se le avisó a cada teléfono | Con el seguimiento |
+
+**No hay cuentas, nombres, teléfonos, comercios, importes ni productos**, y no se agregan: se avisa
+«al teléfono que sigue este pedido», no «a esta persona» (P3). El evento de NexoPOS trae contacto y
+dirección; no se guardan.
+
+**No necesita respaldo.** Si se pierde, la gente deja de recibir avisos de los pedidos en curso y
+nada más: la pantalla del pedido se sigue actualizando sola.
+
+## Lo que guarda la web en el navegador
 
 | Qué | Dónde | Vida | Alcance |
 |---|---|---|---|

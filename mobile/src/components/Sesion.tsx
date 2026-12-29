@@ -1,6 +1,7 @@
 import { BookOpenCheck, TriangleAlert, UserCheck } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Store } from '@compartido/nexopos/types';
+import { dejarDeSeguir } from '@/lib/avisos';
 import { useCuenta } from '@/lib/cuenta';
 import { c } from '@/lib/estilo';
 import { entrar, salir } from '@/lib/sesion';
@@ -78,7 +79,10 @@ export function BarraSesion({
         accessibilityRole="button"
         accessibilityLabel="Salir de la cuenta"
         hitSlop={8}
-        onPress={() => salir(store.slug)}
+        onPress={() => {
+          salir(store.slug);
+          void dejarDeSeguir(store.slug);
+        }}
         style={s.salir}
       >
         <Text style={{ fontSize: 13, fontWeight: '700', color: c.verdeFuerte }}>Salir</Text>

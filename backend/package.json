@@ -5,17 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build && node --env-file-if-exists=../.env dist/index.js",
-    "build": "esbuild src/index.ts src/comparar.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outdir=dist",
+    "build": "esbuild src/index.ts src/comparar.ts src/migrar.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outdir=dist",
     "start": "node dist/index.js",
     "lint": "tsc --noEmit",
     "test": "esbuild test/*.test.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outdir=dist/test && node --test dist/test/*.test.js"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
     "esbuild": "^0.28.0",
     "typescript": "~5.8.2"
   }

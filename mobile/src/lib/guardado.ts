@@ -29,3 +29,5 @@ export const claveBorrador = (slug: string) => `nexotienda:borrador:${slug}`;
 export const claveIntento = (slug: string) => `nexotienda:intento:${slug}`;
 /** En qué comercios se entró. Las sesiones van aparte, en el guardado seguro. */
 export const CLAVE_SESIONES = 'nexotienda:sesiones';
+/** Qué pedidos avisan en este teléfono, y de qué comercio son. */
+export const CLAVE_SEGUIDOS = 'nexotienda:seguidos';

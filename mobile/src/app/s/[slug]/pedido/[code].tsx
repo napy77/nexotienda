@@ -1,5 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  Bell,
   Check,
   CircleCheck,
   Clock,
@@ -29,6 +30,7 @@ import { ConTienda } from '@/components/ConTienda';
 import { IrALaTienda } from '@/components/IrALaTienda';
 import { Aviso, Boton, Cargando, Contacto, Etiqueta, Falla, Panel } from '@/components/ui';
 import { compra } from '@/lib/api';
+import { alLlegarUnAviso, seguir, useSeguido } from '@/lib/avisos';
 import { useDatos } from '@/lib/datos';
 import { c } from '@/lib/estilo';
 import { abrirPago, mirandoPedido } from '@/lib/pago';
@@ -69,6 +71,9 @@ function Pedido({ store, code }: { store: Store; code: string }) {
     });
     return () => oyente.remove();
   }, []);
+
+  // El aviso llega antes que la próxima consulta: se mira en el momento.
+  useEffect(() => alLlegarUnAviso(code, recargar), [code, recargar]);
 
   const terminal =
     !order ||
@@ -119,6 +124,7 @@ function Pedido({ store, code }: { store: Store; code: string }) {
       ) : (
         <Estado store={store} order={order} vivo={!terminal} />
       )}
+      {!terminal && !faltaElPago(order) && <Avisame store={store} code={code} />}
       <Detalle
         store={store}
         order={order}
@@ -129,6 +135,51 @@ function Pedido({ store, code }: { store: Store; code: string }) {
         }}
       />
     </ScrollView>
+  );
+}
+
+/**
+ * El permiso se pide acá y porque la persona lo tocó: iPhone lo pregunta una sola vez, y al
+ * abrir la app nadie sabe todavía para qué sería.
+ */
+function Avisame({ store, code }: { store: Store; code: string }) {
+  const { sePuede, seguido } = useSeguido(code);
+  const [pidiendo, setPidiendo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (seguido) {
+    return (
+      <View style={[s.vivo, { justifyContent: 'center', marginTop: 0 }]}>
+        <Bell size={14} color={c.texto3} />
+        <Text style={{ fontSize: 13, color: c.texto3 }}>
+          Te avisamos en este teléfono cuando haya novedades
+        </Text>
+      </View>
+    );
+  }
+  if (!sePuede) return null;
+  return (
+    <View style={[s.tarjeta, { gap: 10 }]}>
+      <Text style={s.texto}>
+        ¿Te avisamos en el teléfono cuando {store.name} acepte tu pedido y cuando esté listo?
+      </Text>
+      {error && <Text style={{ fontSize: 14, color: c.rojo }}>{error}</Text>}
+      <Boton
+        icono={Bell}
+        tono="blanco"
+        disabled={pidiendo}
+        onPress={async () => {
+          setPidiendo(true);
+          setError(null);
+          if ((await seguir(store.slug, code)) === 'fallo') {
+            setError('No pudimos prender los avisos. Probá de nuevo en un rato.');
+          }
+          setPidiendo(false);
+        }}
+      >
+        Avisame
+      </Boton>
+    </View>
   );
 }
 

@@ -5,7 +5,7 @@ subdominio, y **una app** para Android y iPhone que es la misma tienda (en const
 
 ## Qué hace y qué no
 
-Es **la vidriera**, no el sistema. No tiene base de datos: el catálogo, el stock, los
+Es **la vidriera**, no el sistema. No es dueña de nada del negocio: el catálogo, el stock, los
 precios, los pedidos y las cuentas corrientes viven en **NexoPOS**; la identidad y la
 libreta del comprador viven en **ClubPay**. NexoTienda lee, muestra y escribe contra
 esas APIs.
@@ -17,8 +17,9 @@ fidelización; identidad del comprador).
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · systemd + nginx.
-La API propia (`backend/`): Node + Express, sin base.
-Sin base de datos. Sin ORM. Estado propio: cookies `httpOnly` y `localStorage`.
+La API propia (`backend/`): Node + Express + PostgreSQL, SQL a mano. **La base es solo para los
+avisos de la app**: nada del negocio ni de la persona va ahí (`docs/DATABASE.md`).
+La web no usa base: cookies `httpOnly` y `localStorage`.
 
 ## Estructura
 

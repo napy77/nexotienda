@@ -43,7 +43,7 @@ B2B. Ver DEC-003 en `DECISIONS.md`.
   - Se manda `expectedTotalCents` —lo que la pantalla mostró— para que puedan avisar
     si el precio cambió. No para cobrar.
   - `contact` sin `accountId` es la mayoría de las ventas.
-  - **Falta**: aviso al comerciante, vencimiento del pedido (D19) y webhooks.
+  - **Falta**: aviso al comerciante y vencimiento del pedido (D19).
 
 ## 3. NexoTienda → NexoPOS · cuentas corrientes
 
@@ -153,9 +153,19 @@ B2B. Ver DEC-003 en `DECISIONS.md`.
      `rechazado` → `paymentError` tal cual + reintento; `reembolsado` → aviso.
 - **`returnUrl`** completa y pública: `https://<slug>.nexotienda.app/pedido/<code>`. Si
   se entró sin subdominio (desarrollo), lleva `/s/<slug>`.
-- **Avisos (webhooks)**: el diseño del CR-0002 prevé NexoPOS → NexoTienda.
-  **NexoTienda no tiene receptor**; alcanza con consultar el pedido.
-  `PENDIENTE DE VALIDAR` que NexoPOS no esté intentando entregarnos avisos.
+- **Los cambios de pago** también llegan por webhook (7 bis), y no avisan al teléfono.
+
+## 7 bis. NexoPOS → NexoTienda · cambió un pedido
+
+- **Cómo** `POST http://127.0.0.1:3101/webhooks/nexopos`, `Authorization: Bearer <secreto>`. Los dos
+  corren en el mismo servidor, y así el cuerpo —trae contacto y dirección— no sale de la máquina.
+- **Cuerpo** `{ event, event_id, occurred_at, order }`. Usamos `event_id`, `event`, `occurred_at` y
+  `order.code`; lo demás se descarta y el pedido se vuelve a consultar.
+- **Reintentos** los hace NexoPOS, con el mismo `event_id`, hasta doce. Lo que tenga más de tres días
+  no lo manda.
+- **Después** sale por Expo hacia Google o Apple. Expo ve el nombre del comercio, el texto y el código
+  del pedido; no ve de quién es.
+- **La web no los usa todavía**: sigue preguntando.
 
 ## 8. Quién confirma un pago
 

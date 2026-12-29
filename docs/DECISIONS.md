@@ -354,6 +354,27 @@ app puede anotarse como `nexotienda://` y quedarse con lo que llega por ahí: si
 
 **Afecta** NexoTienda.
 
+## DEC-022 — Se avisa a un teléfono que sigue un pedido, no a una persona
+
+**Fecha** 2026-12-28 · **Estado** etapa 4 construida, sin desplegar · **Decidió** Germán (alcance, ADR-0005); NexoTienda (técnica)
+
+**Decisión.** Nace la base propia y guarda solo qué teléfono sigue qué código de pedido. NexoPOS nos
+manda cada cambio y le avisamos a quien lo sigue. En la base no hay cuentas ni comercios.
+
+**Motivo.** Así P3 se cumple por construcción: no hay nada que cruzar.
+
+**Consecuencias.**
+- **El permiso se pide en la pantalla del pedido, cuando la persona toca «Avisame»**, y no al abrir la
+  app. Quien aceptó una vez sigue sus pedidos nuevos sin volver a tocar.
+- Al salir de la cuenta en un comercio, ese teléfono deja de recibir los avisos de ese comercio.
+- No se avisa de un pago rechazado (decisión de Germán), ni de un pedido cerrado por no pagarlo, ni de
+  «entregado», porque ya lo tiene en la mano.
+- La pantalla del pedido sigue preguntando sola: un aviso del sistema no siempre llega.
+- NexoPOS nos habla por `127.0.0.1`: los datos de la persona no salen del servidor.
+- Reemplaza la decisión del 11/10 de que NexoPOS no envíe webhooks.
+
+**Afecta** NexoTienda, NexoPOS (cargar la dirección y el secreto).
+
 ---
 
 ## Abiertas

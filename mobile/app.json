@@ -47,7 +47,15 @@
       ],
       "expo-font",
       ["expo-secure-store", { "faceIDPermission": false }],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icono-aviso.png",
+          "color": "#171717",
+          "defaultChannel": "pedidos"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

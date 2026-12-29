@@ -146,6 +146,9 @@ systemctl daemon-reload
 
 # La API va primero: si la web lee de ella, tiene que estar cuando la web arranque.
 systemctl enable --quiet nexotienda-api
+# La base antes que el código que la usa. Sin base configurada, no hace nada.
+sudo -u "$APP_USER" bash -c "cd $APP_DIR/backend && node --env-file=$ENV_FILE dist/migrar.js" \
+  || fail "Falló la migración de la base. No se reinició nada: sigue andando lo de antes."
 systemctl restart nexotienda-api
 API_OK=""
 for _ in 1 2 3 4 5 6 7 8 9 10; do

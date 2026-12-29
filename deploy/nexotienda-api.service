@@ -1,6 +1,6 @@
 [Unit]
-Description=NexoTienda API (lectura para la web y la app)
-After=network.target
+Description=NexoTienda API (catálogo, compra y avisos de la app)
+After=network.target postgresql.service
 
 [Service]
 Type=simple

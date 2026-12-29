@@ -1,6 +1,6 @@
 # Estado actual
 
-Última revisión: **2026-12-28** (etapa 3: comprar desde la app)
+Última revisión: **2026-12-28** (etapa 4: avisos)
 
 Leer siempre junto a `CLAUDE.md`. Actualizar este archivo cuando una tarea cambie el
 estado del sistema.
@@ -44,7 +44,7 @@ pueblo de **Morrison**.
 |---|---|
 | **Login con ClubPay en toda compra** (DEC-018) | Hecho en los tres lados y **apagado**. Desde el 15/01/2027, en este orden: `CLUBPAY_IDENTITY_KEY` en NexoPOS → probar entrar en un comercio sin ClubPay → `TIENDA_PIDE_LOGIN=on` acá → `TIENDA_EXIGE_CUENTA=on` en NexoPOS |
 | **Emparejar la libreta en otra pantalla** (PC + código) | Construido de los tres lados: el código de NexoPOS ya apunta a `/pos/tienda/emparejar` y la pantalla de ClubPay está publicada desde la 1.7.0. `PENDIENTE DE VALIDAR` de punta a punta: ClubPay no registra ninguna petición |
-| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app` y la web lee el catálogo de ahí (`NEXOTIENDA_API_URL`). **Etapas 2 y 3 construidas, sin publicar**: `mobile/`, con pueblo, tiendas, carrito, lector, login, pedido, Mercado Pago, seguimiento, libreta y Mis pedidos (`PARIDAD.md`). **La 3 necesita que se desplieguen la web y la API.** Falta probarla con ClubPay y Mercado Pago de verdad y en teléfonos de verdad, el ícono definitivo, y que los enlaces `https` abran la app. Sigue la etapa 4: avisos |
+| **App para Android e iPhone, con API y base propias** (ADR-0005, CR-0004) | Diseño en `a-nexo-ecosystem/PARA-NEXO-ECOSYSTEM_de-NEXOTIENDA_diseno-app.md`. **Etapa 1 desplegada el 28/12**: la API de lectura (`API_PROPIA.md`) anda en `api.nexotienda.app` y la web lee el catálogo de ahí (`NEXOTIENDA_API_URL`). **Etapas 2 a 4 construidas, sin publicar**: `mobile/`, con pueblo, tiendas, carrito, lector, login, pedido, Mercado Pago, seguimiento, libreta, Mis pedidos y avisos (`PARIDAD.md`). La web y la API de la etapa 3 están desplegadas. Falta: prender los avisos (`DEPLOYMENT.md`), probar con ClubPay y Mercado Pago de verdad y en teléfonos de verdad, el ícono definitivo, y que los enlaces `https` abran la app. Sigue la etapa 5: publicación |
 | **Mercado Pago con plata real** | En producción de los tres lados. Probado con plata real **en el mostrador** (14/10). `PENDIENTE DE VALIDAR` si esa prueba cubrió la tienda y la devolución |
 | **Árbol de góndolas de 3 niveles** | Soportado; falta que NexoPOS mande el nivel del medio. Mientras tanto se derivan las hojas y la fila se corta a 12 chips |
 | **Identidad para pagar en mano (CR-0003)** | En producción de los tres lados desde el 13/10, con las **reglas apagadas en todos los comercios**: NexoPOS manda `orderRules`, rechaza con `code` y canjea cuentas nacidas en la tienda. Falta probarlo de punta a punta en un comercio de prueba. |
@@ -58,8 +58,8 @@ pueblo de **Morrison**.
    la segunda tanda. `PENDIENTE DE VALIDAR` si se construyó.
    Al 27/12 su app móvil muestra un globito, consultando cada 20 s con la app abierta.
 2. **Vencimiento del pedido (D19).** No aparece en su código al 27/12.
-3. **Webhooks**: ya los tiene (estado y pago) y esperan nuestra URL y el secreto. Los
-   avisos se acumulan en su cola desde septiembre.
+3. **Cargar la dirección y el secreto de los avisos**, cuando corramos `instalar-avisos.sh`: en
+   `a-nexopos/avisos-de-pedidos.md`.
 4. ~~Ocultar los pedidos de Mercado Pago sin pagar~~: hecho y desplegado el 28/12.
 5. **Aviso de campaña invisible** — ver `a-nexopos/campanas-que-no-se-ven.md`.
 6. **Que el sync de fichas avise cuando el cursor no avanza** — ver
@@ -89,8 +89,6 @@ resincronizó el 23/9 (CR-0001).
   comercio con `showsOutOfStock: false`. El comportamiento es correcto; el problema es
   que el comerciante no se entera. Pedido a NexoPOS. Diagnóstico:
   `deploy/diagnostico-campanas.sh <slug>`.
-- **NexoTienda no recibe webhooks.** Consulta el pedido. Los avisos de NexoPOS quedan en
-  su cola hasta que le demos una URL.
 - **`deploy/agregar-host.sh` es código muerto**: era para la lista explícita de hosts,
   anterior al certificado comodín.
 
@@ -107,10 +105,14 @@ resincronizó el 23/9 (CR-0001).
 
 ## Cambios recientes
 
+- **Avisos del pedido, etapa 4** (28/12, DEC-022). La API recibe los cambios de NexoPOS y le avisa al
+  teléfono que sigue el pedido. Trae la primera base propia, solo para esto. Probado con un NexoPOS y
+  un Expo simulados. **Sin desplegar.**
 - **La app, etapa 3** (28/12, DEC-021): comprar, de punta a punta. Probada en los emuladores de
   Android y iPhone contra un NexoPOS, un ClubPay y un Mercado Pago **simulados**, también con el
   sistema cerrando la app durante el ingreso y el pago, y con la conexión cortada al mandar el
-  pedido. La web usa las mismas reglas, ahora en `compartido/`. **Sin desplegar.**
+  pedido. La web usa las mismas reglas, ahora en `compartido/`. **Web y API desplegadas el 28/12**
+  (`e5f2449`).
 - **La app, etapa 2** (28/12, DEC-020). Probada en los emuladores de Android y iPhone con los
   datos reales de Morrison. La API suma los pueblos, la búsqueda por código de barras y las fotos
   por enlace. Las reglas que comparten se mudaron a `compartido/`. **Sin desplegar.**
@@ -157,4 +159,4 @@ resincronizó el 23/9 (CR-0001).
 
 ## Migraciones pendientes
 
-Ninguna: no hay base de datos.
+`001_avisos.sql`. La corre `instalar-avisos.sh`; las que vengan, `deploy.sh`.

@@ -5,8 +5,8 @@
 decisión de producto: se pregunta.
 
 Última revisión: **2026-12-28**. «Sí» en la app quiere decir probado en el emulador de esa
-plataforma, no publicado. La etapa 2, con comercios reales; la 3, contra un NexoPOS, un ClubPay
-y un Mercado Pago simulados.
+plataforma, no publicado. La etapa 2, con comercios reales; la 3 y la 4, contra un NexoPOS, un ClubPay,
+un Mercado Pago y un Expo simulados.
 
 | Función | Web | Android | iPhone | Etapa |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ y un Mercado Pago simulados.
 | Libreta: saldo, disponible, cierre | Sí | Sí | Sí | 3 |
 | Mis pedidos de un comercio | Sí, con sesión | Sí, con sesión | Sí, con sesión | 3 |
 | Mis pedidos de todos los comercios | No: cada tienda es un sitio aparte | Sí | Sí | 3 |
-| Avisos del pedido | No corresponde | No | No | 4 |
+| Avisos del pedido | No corresponde | Hecho; falta Expo | Hecho; falta Expo | 4 |
 | Emparejar otra pantalla | Sí | No corresponde | No corresponde | — |
 
 ## Diferencias a propósito

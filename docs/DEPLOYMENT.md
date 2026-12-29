@@ -56,6 +56,8 @@ arranca con datos de prueba**, que es el modo demo.
 | `NEXOTIENDA_API_URL` | Vacía: la web lee el catálogo directo de NexoPOS. `http://127.0.0.1:3101`: lo lee de nuestra API. Ver «Pasar la web a la API propia» |
 | `TIENDA_WEB` | Opcional, de la API. A dónde vuelve la app después de pagar. Default `https://{slug}.nexotienda.app` |
 | `API_PORT` · `APP_VERSION_MINIMA` · `API_PUBLICA` | Opcionales, de la API. Default 3101, `0.0.0` y `https://api.nexotienda.app`. La segunda le pide actualizar a las apps más viejas; la tercera es con la que se arman los enlaces de las fotos |
+| `NEXOTIENDA_DATABASE_URL` · `NEXOPOS_WEBHOOK_SECRET` | De la API, para los avisos. Las pone `instalar-avisos.sh`. Sin una de las dos, no hay avisos y lo demás anda igual |
+| `EXPO_ACCESS_TOKEN` | Opcional. Solo si en Expo se activa la seguridad reforzada de los avisos |
 | `CLUBPAY_WEB_URL` | Opcional. A dónde se manda a identificarse (CR-0003). Default `https://www.clubpay.com.ar`. Se lee en cada request: no hace falta recompilar |
 | `TIENDA_PIDE_LOGIN` | `on` pide entrar con ClubPay en **toda** compra (DEC-018). Apagada si falta. **No prenderla antes de que NexoPOS tenga `CLUBPAY_IDENTITY_KEY`** (desde el 15/01/2027): en un comercio sin ClubPay nadie podría entrar ni comprar. Se cambia en `.env` y con `systemctl restart nexotienda-api nexotienda`: la app lo lee de la API |
 
@@ -77,6 +79,29 @@ sudo systemctl restart nexotienda
 **Volver atrás**: vaciar la variable y reiniciar `nexotienda`. No hay que recompilar.
 Con la variable puesta, si la API se cae la tienda da error: no pasa sola al otro camino.
 systemd la levanta a los 2 segundos.
+
+## Prender los avisos de la app
+
+Una sola vez, después del deploy:
+
+```bash
+sudo bash /opt/nexotienda/deploy/instalar-avisos.sh
+```
+
+Crea la base `nexotienda` con su usuario, genera el secreto y las tablas, y reinicia la API. Se puede
+repetir. Al final dice las dos variables que van en el `.env` del backend de **NexoPOS**.
+
+Para que salgan hacia los teléfonos falta el proyecto de Expo. Lo crea Germán, con las mismas cuentas
+que ClubPay:
+
+1. `cd mobile && npx eas-cli init`. Escribe el `projectId` en `app.json`; eso se commitea.
+2. **Android**: en Firebase, un proyecto con la app `app.nexotienda`. El `google-services.json` va en
+   `mobile/` (no se versiona) y la clave de FCM V1 se carga con `npx eas-cli credentials`.
+3. **iPhone**: la clave de avisos la crea `eas build` cuando la pregunta. Hay que decirle que sí.
+
+**Volver atrás**: vaciar `NEXOPOS_WEBHOOK_SECRET` y reiniciar `nexotienda-api`.
+
+`deploy.sh` corre las migraciones antes de reiniciar. Si una falla, no reinicia nada.
 
 ## TLS
 

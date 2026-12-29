@@ -20,6 +20,7 @@ import { pideIdentificarse } from '@compartido/identidad';
 import type { PaymentMethod, Store } from '@compartido/nexopos/types';
 import { PAYMENT_OPCION } from '@compartido/pedido';
 import { compra } from '@/lib/api';
+import { seguirSiYaDijoQueSi } from '@/lib/avisos';
 import { useCarrito } from '@/lib/carrito';
 import { c } from '@/lib/estilo';
 import { borrar, claveBorrador, guardar, leer } from '@/lib/guardado';
@@ -182,6 +183,7 @@ export function Checkout({ store, cuenta }: { store: Store; cuenta: CuentaEnTien
         params: { slug: store.slug, code: r.code },
       });
       void carrito.vaciar();
+      void seguirSiYaDijoQueSi(store.slug, r.code);
       // Encima del pedido: al cerrar Mercado Pago, queda a la vista.
       if (r.checkoutUrl) await abrirPago(r.checkoutUrl).catch(() => {});
     } catch (err) {

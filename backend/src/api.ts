@@ -1,5 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type { CatalogoPort, Product } from '../../compartido/nexopos/types';
+import { recibirDeNexoPos, rutasDeAvisos, type OpcionesDeAvisos } from './avisos/rutas';
 import { rutasDeCompra, type OpcionesDeCompra } from './compra';
 import { noExiste, Rechazo } from './errores';
 import { freno, ipDeAfuera } from './freno';
@@ -44,6 +45,8 @@ export function crearApi(
     publica?: string;
     /** Lo que hace falta para vender. Sin esto, la API solo lee. */
     compra?: OpcionesDeCompra;
+    /** Los avisos al teléfono. Sin base no hay, y la app no los ofrece. */
+    avisos?: OpcionesDeAvisos;
   } = {},
 ) {
   const app = express();
@@ -57,6 +60,8 @@ export function crearApi(
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });
+
+  if (opciones.avisos) app.use('/webhooks/nexopos', recibirDeNexoPos(opciones.avisos));
 
   const v1 = express.Router();
   app.use('/v1', freno(opciones.porMinuto ?? 300), v1);
@@ -200,11 +205,12 @@ export function crearApi(
     mandarFoto(req, res, p?.images[Number(req.params.n)]);
   });
 
-  /** La app compara la suya con `minima` y, si es más vieja, pide actualizar. */
+  /** La app compara la suya con `minima` y, si es más vieja, pide actualizar. `avisos`: si los hay. */
   v1.get('/app/version', (_req, res) => {
-    res.json({ minima: opciones.appMinima ?? '0.0.0' });
+    res.json({ minima: opciones.appMinima ?? '0.0.0', avisos: !!opciones.avisos });
   });
 
+  if (opciones.avisos) v1.use(rutasDeAvisos(opciones.avisos));
   if (opciones.compra) v1.use(rutasDeCompra(catalogo, opciones.compra));
 
   app.use((_req, res) => {

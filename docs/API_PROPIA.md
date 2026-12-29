@@ -1,7 +1,8 @@
 # API de NexoTienda
 
 La API que usan la app, entera, y la web, para el catálogo. Código en `backend/`; los clientes,
-en `compartido/api/`. **No guarda nada**: le pregunta a NexoPOS, traduce y contesta.
+en `compartido/api/`. Le pregunta a NexoPOS, traduce y contesta. **Lo único que
+guarda es para los avisos** (`DATABASE.md`).
 
 `https://api.nexotienda.app/v1` desde internet · `http://127.0.0.1:3101/v1` desde la web.
 
@@ -20,7 +21,7 @@ en `compartido/api/`. **No guarda nada**: le pregunta a NexoPOS, traduce y conte
 | `GET /stores/:slug/products?ids=1,2` | Esos productos, en ese orden |
 | `GET /stores/:slug/products/:id` | Una ficha |
 | `GET /stores/:slug/products/:id/images/:n` | Una foto de la ficha, cuando la subió el comercio |
-| `GET /app/version` | `{ minima }`, de `APP_VERSION_MINIMA` |
+| `GET /app/version` | `{ minima, avisos }`: la versión más vieja que sirve (`APP_VERSION_MINIMA`) y si hay avisos |
 
 Los tipos son los de `compartido/nexopos/types.ts`. `/health`, fuera de `/v1`, dice si vive.
 
@@ -42,6 +43,28 @@ La sesión va en `Authorization: Bearer <sesión>` y vale para **un** comercio. 
 - **La dirección de vuelta de Mercado Pago la arma la API** con el slug; no la manda la app.
 - **Códigos propios**: `ingreso_vencido`, `sin_sesion`, `sesion_cerrada`, `pedido_rechazado`,
   `ya_pagado`, `pago_no_disponible`.
+
+## Avisar (la app)
+
+Cada teléfono inventa un id y una clave, y manda la clave en `Authorization: Bearer`. El código, en
+`backend/src/avisos/`.
+
+| Endpoint | Qué hace |
+|---|---|
+| `PUT /devices/:id` `{token, platform, version}` | Anota el teléfono o actualiza su dirección de Expo |
+| `DELETE /devices/:id` | Lo olvida, con todo lo suyo |
+| `PUT` · `DELETE /devices/:id/orders/:code` | Seguir un pedido, o dejar de seguirlo |
+
+Y una que no es de la app ni está bajo `/v1`: `POST /webhooks/nexopos`, a donde NexoPOS manda los
+cambios. **Solo desde este servidor**: por internet contesta 404.
+
+- **El evento dice «mirá este pedido» y nada más.** Qué se avisa sale de cómo está el pedido en ese
+  momento. Por eso repetidos y desordenados dan lo mismo.
+- **Se avisa** aceptado, listo, en camino y cancelado por el comercio. Nunca de plata (P2), y sin
+  importes, productos ni motivos: se lee con el teléfono bloqueado.
+- Si NexoPOS o Expo no contestan, se reintenta cada 30 segundos. Pasadas 12 horas ya no se avisa.
+- Códigos propios: `telefono_desconocido`, `avisos_no_responden`.
+- Sin `NEXOTIENDA_DATABASE_URL` o `NEXOPOS_WEBHOOK_SECRET` la API vende igual, y la app no ofrece avisos.
 
 ## Reglas
 
@@ -70,4 +93,13 @@ La sesión va en `Authorization: Bearer <sesión>` y vale para **un** comercio. 
 cd backend
 npm test
 npm run dev      # necesita NEXOPOS_API_URL y las tres NEXOPOS_KEY_* en ../.env
+```
+
+Los tests de los avisos necesitan un PostgreSQL **descartable**, que vacían. Sin él se saltean:
+
+```bash
+initdb -D /tmp/pg-avisos -U prueba --auth=trust
+pg_ctl -D /tmp/pg-avisos -o "-p 55432 -k /tmp" -w start
+createdb -h 127.0.0.1 -p 55432 -U prueba avisos_test
+TEST_DATABASE_URL=postgres://prueba@127.0.0.1:55432/avisos_test npm test
 ```

@@ -4,7 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { esMasVieja, versionMinima } from '@/lib/api';
+import { comoEstaLaApi, esMasVieja } from '@/lib/api';
+import { arrancarAvisos, useAvisoTocado } from '@/lib/avisos';
 import { c } from '@/lib/estilo';
 
 /** Quien entra por un enlace compartido tiene el inicio atrás: si no, no hay a dónde volver. */
@@ -14,11 +15,16 @@ export default function Layout() {
   const [vieja, setVieja] = useState(false);
 
   useEffect(() => {
-    versionMinima()
-      .then((minima) => setVieja(esMasVieja(Constants.expoConfig?.version ?? '0.0.0', minima)))
+    comoEstaLaApi()
+      .then(({ minima, avisos }) => {
+        setVieja(esMasVieja(Constants.expoConfig?.version ?? '0.0.0', minima));
+        if (avisos) void arrancarAvisos();
+      })
       // Sin señal no se sabe, y no saber no es razón para cerrarle la app a nadie.
       .catch(() => {});
   }, []);
+
+  useAvisoTocado(!vieja);
 
   if (vieja) {
     return (
